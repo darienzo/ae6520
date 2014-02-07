@@ -52,10 +52,6 @@ thrust = u(6)*MAX_THRUST;
 % Get atmospheric data
 wind = [0;0;0];
 [rho,pres,temp,a] = atmos(x(9));
-% [rho,pres,temp,mach,qbar] = atmos2(x(9),x(13));
-% pres
-% mach
-% qbar
 
 %%
 % Find forces acting on aircraft
@@ -88,9 +84,6 @@ L =	Cl*qbarS*b;
 M =	Cm*qbarS*cbar;
 N =	Cn*qbarS*b;
 
-% X=0.4046;   Y=0;        Z=-5.0042;
-% L=0;        M=-1027.3;   N=0;
-
 %%
 % Determine the time derivatives of the state variables
 % Based on equations 3.6-19 to 3.6-39 from Stengel
@@ -98,30 +91,17 @@ u_d = X - g*sin(x(11)) + x(6)*x(2) - x(5)*x(3);
 v_d = Y + g*sin(x(10))*cos(x(11)) - x(6)*x(1) + x(4)*x(3);
 w_d = Z + g*cos(x(10))*cos(x(11)) + x(5)*x(1) - x(4)*x(2);
 
-% p_d = (Izz*L + Ixz*N - (Ixz*(Iyy - Ixx - Izz)*x(4) + (Ixz^2 + ...
-%     Izz*(Izz - Iyy))*x(6))*x(5))/(Ixx*Izz - Ixz^2);
-% q_d = (M - (Ixx - Izz)*x(4)*x(6) - Ixz*(x(4)^2 - x(6)^2))/Iyy;
-% r_d = (Ixz*L + Ixx*N + (Ixz*(Iyy - Ixx - Izz)*x(6) + (Ixz^2 + ...
-%     Ixx*(Ixx - Iyy))*x(4))*x(5))/(Ixx*Izz - Ixz^2);
 p_d = (Izz*L + Ixz*N - (Izz*(Izz - Iyy) + Ixz*Ixz)*x(5)*x(6) + ...
     Ixz*(Ixx-Iyy+Izz)*x(4)*x(5))/(Ixx*Izz - Ixz*Ixz);
 q_d = (M + (Izz-Ixx)*x(4)*x(6) - Ixz*(x(4)*x(4)-x(6)*x(6)))/Iyy;
 r_d = (Ixx*N + Ixz*L + (Ixx*(Ixx-Iyy)+Ixz*Ixz)*x(4)*x(5) - ...
     Ixz*(Ixx-Iyy+Izz)*x(5)*x(6))/(Ixx*Izz - Ixz*Ixz);
 
-% HIB = dcm(x(10),x(11),x(12));
-% y = HIB' * [x(1);x(2);x(3)];
-% x_d = y(1);
-% y_d = y(2);
-% z_d = y(3);
-x_d = x(1)*(cos(x(11))*cos(x(12))) + x(2)*(sin(x(10))*cos(x(12))* ...
-    sin(x(11)) - cos(x(10))*sin(x(12))) + x(3)*(cos(x(10))* ...
-    sin(x(11))*cos(x(12)) + sin(x(10))*sin(x(12)));
-y_d = x(1)*(cos(x(11))*sin(x(12))) + x(2)*(sin(x(10))*sin(x(12))* ...
-    sin(x(11)) + cos(x(10))*cos(x(12))) + x(3)*(cos(x(10))* ...
-    sin(x(11))*sin(x(12)) - sin(x(10))*cos(x(12)));
-z_d = x(1)*sin(x(11)) - x(2)*(sin(x(10))*cos(x(11))) - x(3)* ...
-    (cos(x(10))*cos(x(11)));
+HIB = dcm(x(10),x(11),x(12));
+y = HIB * [x(1);x(2);x(3)];
+x_d = y(1);
+y_d = y(2);
+z_d = y(3);
 
 phi_d = x(4) + (x(5)*sin(x(10)) + x(6)*cos(x(10)))*tan(x(11));
 theta_d = x(5)*cos(x(10)) - x(6)*sin(x(10));
