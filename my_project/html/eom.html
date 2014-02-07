@@ -1,0 +1,178 @@
+
+<!DOCTYPE html
+  PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html><head>
+      <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+   <!--
+This HTML was auto-generated from MATLAB code.
+To make changes, update the MATLAB code and republish this document.
+      --><title>Aircraft equations of motion</title><meta name="generator" content="MATLAB 8.1"><link rel="schema.DC" href="http://purl.org/dc/elements/1.1/"><meta name="DC.date" content="2014-01-14"><meta name="DC.source" content="eom.m"><style type="text/css">
+html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,sub,sup,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
+
+html { min-height:100%; margin-bottom:1px; }
+html body { height:100%; margin:0px; font-family:Arial, Helvetica, sans-serif; font-size:10px; color:#000; line-height:140%; background:#fff none; overflow-y:scroll; }
+html body td { vertical-align:top; text-align:left; }
+
+h1 { padding:0px; margin:0px 0px 25px; font-family:Arial, Helvetica, sans-serif; font-size:1.5em; color:#d55000; line-height:100%; font-weight:normal; }
+h2 { padding:0px; margin:0px 0px 8px; font-family:Arial, Helvetica, sans-serif; font-size:1.2em; color:#000; font-weight:bold; line-height:140%; border-bottom:1px solid #d6d4d4; display:block; }
+h3 { padding:0px; margin:0px 0px 5px; font-family:Arial, Helvetica, sans-serif; font-size:1.1em; color:#000; font-weight:bold; line-height:140%; }
+
+a { color:#005fce; text-decoration:none; }
+a:hover { color:#005fce; text-decoration:underline; }
+a:visited { color:#004aa0; text-decoration:none; }
+
+p { padding:0px; margin:0px 0px 20px; }
+img { padding:0px; margin:0px 0px 20px; border:none; }
+p img, pre img, tt img, li img { margin-bottom:0px; } 
+
+ul { padding:0px; margin:0px 0px 20px 23px; list-style:square; }
+ul li { padding:0px; margin:0px 0px 7px 0px; }
+ul li ul { padding:5px 0px 0px; margin:0px 0px 7px 23px; }
+ul li ol li { list-style:decimal; }
+ol { padding:0px; margin:0px 0px 20px 0px; list-style:decimal; }
+ol li { padding:0px; margin:0px 0px 7px 23px; list-style-type:decimal; }
+ol li ol { padding:5px 0px 0px; margin:0px 0px 7px 0px; }
+ol li ol li { list-style-type:lower-alpha; }
+ol li ul { padding-top:7px; }
+ol li ul li { list-style:square; }
+
+.content { font-size:1.2em; line-height:140%; padding: 20px; }
+
+pre, tt, code { font-size:12px; }
+pre { margin:0px 0px 20px; }
+pre.error { color:red; }
+pre.codeinput { padding:10px; border:1px solid #d3d3d3; background:#f7f7f7; }
+pre.codeoutput { padding:10px 11px; margin:0px 0px 20px; color:#4c4c4c; }
+
+@media print { pre.codeinput, pre.codeoutput { word-wrap:break-word; width:100%; } }
+
+span.keyword { color:#0000FF }
+span.comment { color:#228B22 }
+span.string { color:#A020F0 }
+span.untermstring { color:#B20000 }
+span.syscmd { color:#B28C00 }
+
+.footer { width:auto; padding:10px 0px; margin:25px 0px 0px; border-top:1px dotted #878787; font-size:0.8em; line-height:140%; font-style:italic; color:#878787; text-align:left; float:none; }
+.footer p { margin:0px; }
+.footer a { color:#878787; }
+.footer a:hover { color:#878787; text-decoration:underline; }
+.footer a:visited { color:#878787; }
+
+table th { padding:7px 5px; text-align:left; vertical-align:middle; border: 1px solid #d6d4d4; font-weight:bold; }
+table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px solid #d6d4d4; }
+
+
+
+
+
+  </style></head><body><div class="content"><h1>Aircraft equations of motion</h1><p>Determine derivative of state variables based on aircraft flight dynamics</p><pre class="codeinput"><span class="keyword">function</span> x_dot = eom(t,x)
+</pre><p>Based on Robert Stengel's Flight Dynamics slides: <a href="http://www.princeton.edu/~stengel/MAE331Lecture10.pdf">http://www.princeton.edu/~stengel/MAE331Lecture10.pdf</a></p><p>State vector x:   body-axis:   x(1) = x   x(2) = y   x(3) = z   x(4) = u (x-velocity)   x(5) = v (y-velocity)   x(6) = w (z-velocity)   x(7) = psi (yaw)   x(8) = theta (pitch)   x(9) = phi (roll)   x(10) = p (yaw-rate)   x(11) = q (pitch-rate)   x(12) = r (roll-rate)</p><pre class="codeinput">g = 9.8;
+m = 4536;
+Ixx = 1;    Ixy = 1;    Ixz = 1;
+Iyy = 1;    Iyz = 1;    Izz = 1;
+
+CL = 1.00;
+CD = 0.05;
+
+wind = [0;0;0];
+</pre><p>Find forces acting on aircraft</p><pre class="codeinput">Va = [x(4);x(5);x(6)] + wind;
+V = norm(Va);
+alpha = atan(Va(3)/Va(1));
+beta = asin(Va(2)/V);
+</pre><pre class="codeoutput">Error using eom (line 36)
+Not enough input arguments.
+</pre><p>Determine the time derivatives of the state variables</p><pre class="codeinput">x_d = (cos(x(8))*cos(x(9)))*x(4) + (-cos(x(7))*sin(x(9)) + <span class="keyword">...</span>
+    sin(x(7))*sin(x(8))*cos(x(9)))*x(5) + (sin(x(7))*sin(x(9)) + <span class="keyword">...</span>
+    cos(x(7))*sin(x(8))*cos(x(9)))*x(6);
+y_d = (cos(x(8))*sin(x(9)))*x(4) + (cos(x(7))*cos(x(9)) + <span class="keyword">...</span>
+    sin(x(7))*sin(x(8))*sin(x(9)))*x(5) + (-sin(x(7))*cos(x(9)) + <span class="keyword">...</span>
+    cos(x(7))*sin(x(8))*sin(x(9)))*x(6);
+z_d = -sin(x(8))*x(4) + (sin(x(7))*cos(x(8)))*x(5) + <span class="keyword">...</span>
+    (cos(x(7))*cos(x(8)))*x(6);
+
+u_d = X/m - g*sin(x(8)) + x(12)*x(5) - x(11)*x(6);
+v_d = Y/m + g*sin(x(7))*cos(x(8)) - x(12)*x(4) + x(10)*x(6);
+w_d = Z/m + g*cos(x(7))*cos(x(8)) + x(11)*x(4) - x(10)*x(5);
+
+psi_d = x(10) + (x(11)*sin(x(7)) + x(12)*cos(x(7)))*tan(x(8));
+theta_d = x(11)*cos(x(7)) - x(12)*sin(x(7));
+phi_d = (x(11)*sin(x(7)) + x(12)*cos(x(7)))*sec(x(8));
+
+p_d = (Izz*L + Ixz*N - (Ixz*(Iyy - Ixx - Izz)*x(10) + (Ixz^2 + <span class="keyword">...</span>
+    Izz*(Izz - Iyy))*x(12))*x(11))/(Ixx*Izz - Ixz^2);
+q_d = (M - (Ixx - Izz)*x(10)*x(12) - Ixz*(x(10)^2 - x(12)^2))/Iyy;
+r_d = (Ixz*L + Ixx*n - (Ixz*(Iyy - Ixx - Izz)*x(12) + (Ixz^2 + <span class="keyword">...</span>
+    Ixx*(Ixx - Iyy))*x(10))*x(11))/(Ixx*Izz - Ixz^2);
+</pre><p>Build state derivative vector</p><pre class="codeinput">x_dot = [x_d y_d z_d u_d v_d w_d psi_d theta_d phi_d p_d q_d r_d];
+</pre><p class="footer"><br><a href="http://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2013a</a><br></p></div><!--
+##### SOURCE BEGIN #####
+%% Aircraft equations of motion
+% Determine derivative of state variables based on aircraft flight
+% dynamics
+function x_dot = eom(t,x)
+%%
+% Based on Robert Stengel's Flight Dynamics slides:
+% http://www.princeton.edu/~stengel/MAE331Lecture10.pdf
+%
+% State vector x:
+%   body-axis:
+%   x(1) = x
+%   x(2) = y
+%   x(3) = z
+%   x(4) = u (x-velocity)
+%   x(5) = v (y-velocity)
+%   x(6) = w (z-velocity)
+%   x(7) = psi (yaw)
+%   x(8) = theta (pitch)
+%   x(9) = phi (roll)
+%   x(10) = p (yaw-rate)
+%   x(11) = q (pitch-rate)
+%   x(12) = r (roll-rate)
+
+g = 9.8;
+m = 4536;
+Ixx = 1;    Ixy = 1;    Ixz = 1;
+Iyy = 1;    Iyz = 1;    Izz = 1;
+
+CL = 1.00;
+CD = 0.05;
+
+wind = [0;0;0];
+
+%%
+% Find forces acting on aircraft
+Va = [x(4);x(5);x(6)] + wind;
+V = norm(Va);
+alpha = atan(Va(3)/Va(1));
+beta = asin(Va(2)/V);
+
+%%
+% Determine the time derivatives of the state variables
+x_d = (cos(x(8))*cos(x(9)))*x(4) + (-cos(x(7))*sin(x(9)) + ...
+    sin(x(7))*sin(x(8))*cos(x(9)))*x(5) + (sin(x(7))*sin(x(9)) + ...
+    cos(x(7))*sin(x(8))*cos(x(9)))*x(6);
+y_d = (cos(x(8))*sin(x(9)))*x(4) + (cos(x(7))*cos(x(9)) + ...
+    sin(x(7))*sin(x(8))*sin(x(9)))*x(5) + (-sin(x(7))*cos(x(9)) + ...
+    cos(x(7))*sin(x(8))*sin(x(9)))*x(6);
+z_d = -sin(x(8))*x(4) + (sin(x(7))*cos(x(8)))*x(5) + ...
+    (cos(x(7))*cos(x(8)))*x(6);
+
+u_d = X/m - g*sin(x(8)) + x(12)*x(5) - x(11)*x(6);
+v_d = Y/m + g*sin(x(7))*cos(x(8)) - x(12)*x(4) + x(10)*x(6);
+w_d = Z/m + g*cos(x(7))*cos(x(8)) + x(11)*x(4) - x(10)*x(5);
+
+psi_d = x(10) + (x(11)*sin(x(7)) + x(12)*cos(x(7)))*tan(x(8));
+theta_d = x(11)*cos(x(7)) - x(12)*sin(x(7));
+phi_d = (x(11)*sin(x(7)) + x(12)*cos(x(7)))*sec(x(8));
+
+p_d = (Izz*L + Ixz*N - (Ixz*(Iyy - Ixx - Izz)*x(10) + (Ixz^2 + ...
+    Izz*(Izz - Iyy))*x(12))*x(11))/(Ixx*Izz - Ixz^2);
+q_d = (M - (Ixx - Izz)*x(10)*x(12) - Ixz*(x(10)^2 - x(12)^2))/Iyy;
+r_d = (Ixz*L + Ixx*n - (Ixz*(Iyy - Ixx - Izz)*x(12) + (Ixz^2 + ...
+    Ixx*(Ixx - Iyy))*x(10))*x(11))/(Ixx*Izz - Ixz^2);
+
+%%
+% Build state derivative vector
+x_dot = [x_d y_d z_d u_d v_d w_d psi_d theta_d phi_d p_d q_d r_d];
+##### SOURCE END #####
+--></body></html>

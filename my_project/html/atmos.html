@@ -1,0 +1,114 @@
+
+<!DOCTYPE html
+  PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html><head>
+      <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+   <!--
+This HTML was auto-generated from MATLAB code.
+To make changes, update the MATLAB code and republish this document.
+      --><title>Find Atmospheric Properties</title><meta name="generator" content="MATLAB 8.1"><link rel="schema.DC" href="http://purl.org/dc/elements/1.1/"><meta name="DC.date" content="2014-01-14"><meta name="DC.source" content="atmos.m"><style type="text/css">
+html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,sub,sup,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
+
+html { min-height:100%; margin-bottom:1px; }
+html body { height:100%; margin:0px; font-family:Arial, Helvetica, sans-serif; font-size:10px; color:#000; line-height:140%; background:#fff none; overflow-y:scroll; }
+html body td { vertical-align:top; text-align:left; }
+
+h1 { padding:0px; margin:0px 0px 25px; font-family:Arial, Helvetica, sans-serif; font-size:1.5em; color:#d55000; line-height:100%; font-weight:normal; }
+h2 { padding:0px; margin:0px 0px 8px; font-family:Arial, Helvetica, sans-serif; font-size:1.2em; color:#000; font-weight:bold; line-height:140%; border-bottom:1px solid #d6d4d4; display:block; }
+h3 { padding:0px; margin:0px 0px 5px; font-family:Arial, Helvetica, sans-serif; font-size:1.1em; color:#000; font-weight:bold; line-height:140%; }
+
+a { color:#005fce; text-decoration:none; }
+a:hover { color:#005fce; text-decoration:underline; }
+a:visited { color:#004aa0; text-decoration:none; }
+
+p { padding:0px; margin:0px 0px 20px; }
+img { padding:0px; margin:0px 0px 20px; border:none; }
+p img, pre img, tt img, li img { margin-bottom:0px; } 
+
+ul { padding:0px; margin:0px 0px 20px 23px; list-style:square; }
+ul li { padding:0px; margin:0px 0px 7px 0px; }
+ul li ul { padding:5px 0px 0px; margin:0px 0px 7px 23px; }
+ul li ol li { list-style:decimal; }
+ol { padding:0px; margin:0px 0px 20px 0px; list-style:decimal; }
+ol li { padding:0px; margin:0px 0px 7px 23px; list-style-type:decimal; }
+ol li ol { padding:5px 0px 0px; margin:0px 0px 7px 0px; }
+ol li ol li { list-style-type:lower-alpha; }
+ol li ul { padding-top:7px; }
+ol li ul li { list-style:square; }
+
+.content { font-size:1.2em; line-height:140%; padding: 20px; }
+
+pre, tt, code { font-size:12px; }
+pre { margin:0px 0px 20px; }
+pre.error { color:red; }
+pre.codeinput { padding:10px; border:1px solid #d3d3d3; background:#f7f7f7; }
+pre.codeoutput { padding:10px 11px; margin:0px 0px 20px; color:#4c4c4c; }
+
+@media print { pre.codeinput, pre.codeoutput { word-wrap:break-word; width:100%; } }
+
+span.keyword { color:#0000FF }
+span.comment { color:#228B22 }
+span.string { color:#A020F0 }
+span.untermstring { color:#B20000 }
+span.syscmd { color:#B28C00 }
+
+.footer { width:auto; padding:10px 0px; margin:25px 0px 0px; border-top:1px dotted #878787; font-size:0.8em; line-height:140%; font-style:italic; color:#878787; text-align:left; float:none; }
+.footer p { margin:0px; }
+.footer a { color:#878787; }
+.footer a:hover { color:#878787; text-decoration:underline; }
+.footer a:visited { color:#878787; }
+
+table th { padding:7px 5px; text-align:left; vertical-align:middle; border: 1px solid #d6d4d4; font-weight:bold; }
+table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px solid #d6d4d4; }
+
+
+
+
+
+  </style></head><body><div class="content"><h1>Find Atmospheric Properties</h1><p>Get the air density, air pressure, tempurature, and speed of sound based on the input altitude.  Based on US 1976 standard atmosphere.</p><pre class="codeinput"><span class="keyword">function</span> [rho,pres,temp,c] = atmos(h)
+</pre><pre class="codeinput">R = 6371000;        <span class="comment">% Earth radius, m</span>
+<span class="comment">% convert h from geometric altitude to geopotential altitude</span>
+h = R*h/(R + h);
+
+altitude = [-1000 0 1000 2000 3000 4000 5000 6000 7000 8000 9000 10000 <span class="keyword">...</span>
+    15000 20000 25000 30000 40000 50000 60000 70000 80000];
+density = [1.347 1.225 1.112 1.007 0.9093 0.8194 0.7364 0.6601 0.59 <span class="keyword">...</span>
+    0.5258 0.4671 0.4135 0.1948 0.08891 0.04008 0.01841 0.003996 <span class="keyword">...</span>
+    0.001027 0.00008283 0.00001846];
+pressure = [113900 101325 89880 79500 70120 61660 54050 47220 41110 <span class="keyword">...</span>
+    35650  30800 26500 12110 5529 2549 1197 287 79.78 21.96 5.2 1.1];
+temperature = [288.15 268.65 242.65 216.65 216.65 228.65 270.65 270.65];
+</pre><pre class="codeoutput">Error using atmos (line 8)
+Not enough input arguments.
+</pre><p>Interpolate to get values</p><pre class="codeinput">pres = interp1(altitude,pressure,h);        <span class="comment">% N/m^2</span>
+temp = interp1(altitude,temperature,h);     <span class="comment">% K</span>
+rho = interp1(altitude,density,h);          <span class="comment">% kg/m^3</span>
+c = 331.3 + 0.606*(temp-273.15);            <span class="comment">% m/s</span>
+</pre><p class="footer"><br><a href="http://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2013a</a><br></p></div><!--
+##### SOURCE BEGIN #####
+%% Find Atmospheric Properties
+% Get the air density, air pressure, tempurature, and speed of sound based
+% on the input altitude.  Based on US 1976 standard atmosphere.
+function [rho,pres,temp,c] = atmos(h)
+
+R = 6371000;        % Earth radius, m
+% convert h from geometric altitude to geopotential altitude
+h = R*h/(R + h);
+
+altitude = [-1000 0 1000 2000 3000 4000 5000 6000 7000 8000 9000 10000 ...
+    15000 20000 25000 30000 40000 50000 60000 70000 80000];
+density = [1.347 1.225 1.112 1.007 0.9093 0.8194 0.7364 0.6601 0.59 ...
+    0.5258 0.4671 0.4135 0.1948 0.08891 0.04008 0.01841 0.003996 ...
+    0.001027 0.00008283 0.00001846];
+pressure = [113900 101325 89880 79500 70120 61660 54050 47220 41110 ...
+    35650  30800 26500 12110 5529 2549 1197 287 79.78 21.96 5.2 1.1];
+temperature = [288.15 268.65 242.65 216.65 216.65 228.65 270.65 270.65];
+
+%%
+% Interpolate to get values
+pres = interp1(altitude,pressure,h);        % N/m^2
+temp = interp1(altitude,temperature,h);     % K
+rho = interp1(altitude,density,h);          % kg/m^3
+c = 331.3 + 0.606*(temp-273.15);            % m/s
+##### SOURCE END #####
+--></body></html>

@@ -1,0 +1,157 @@
+%% Main function for Aircraft Simulator
+% This is the script to run the simulation
+%
+% References:
+%   [1] Stengel, Robert F., <i>Flight Dynamics.</i> Princeton University
+%       Press, Princeton, NJ, 2004.
+%   [2] Sonneveldt, Lars. "Nonlinear F-16 Model Description," Faculty of
+%       Aerospce Engineering, Delft University of Technology, 2006.
+%   [3] Nguyen, L. T., Ogburn, M. E., Gilbert, W. P., Kibler, K. S., Brown,
+%       P. W., and Deal, P., "Simulator Study of Stall/Post-Stall
+%       Characteristics of a Fighter Airplane with Relaxed Longitudinal Static
+%       Stability," NASA TP-1538, Dec. 1979.
+%   [4] Aerodynamic data from [3] was typed in the input files from 
+%       http://www.aem.umn.edu/people/faculty/balas/darpa_sec/SEC.Software.html#F16Manual
+%   [5] Fox, M. C., and Forrest, D. K., "Supersonic Aerodynamic
+%       Characteristics of an Advanced F-16 Derivative Aircraft Configuration,"
+%       NASA TP-3355, Jun. 1993.
+
+% close all;
+clear all; clc;
+
+global u x V trim_hist opt_param ACTIVECONTROL last_reset MAX_THRUST
+
+USETRIM = 0;
+ACTIVECONTROL = 0;
+MAX_THRUST = 106000;    % N
+
+thrust0 = 7605.7782 *4.4482216152605;
+el0 = -1.1588       *pi/180;
+ail0 = -0.10948     *pi/180;
+rud0 = -0.055723     *pi/180;
+alpha0 = -0.47373 *pi/180;
+dLEF0 = 0           *pi/180;
+vel0 = 499.99392;
+
+%% State initial conditions
+x0(1) = vel0;
+x0(2) = 0;
+x0(3) = 0;
+x0(4) = 0;
+x0(5) = 0;
+x0(6) = 0;
+x0(7) = 0;
+x0(8) = 0;
+x0(9) = 9144;
+x0(10) = 0;
+x0(11) = alpha0;
+x0(12) = 0;
+x0(13) = sqrt(x0(1)^2+x0(2)^2+x0(3)^2);     %V
+x0(14) = x0(11);                            %alpha
+x0(15) = asin(x0(2)/x0(13));                %beta
+
+x = x0;
+
+%% Control initial conditions - dh,da,dr,dsb,dlef,throttle
+u0(1) = el0;
+u0(2) = ail0;
+u0(3) = rud0;
+u0(4) = 0;
+u0(5) = dLEF0;
+u0(6) = thrust0/MAX_THRUST;
+
+u = u0;
+x0 = [x(13)*cos(alpha0) x(2) x(13)*sin(alpha0) x(4) x(5) x(6) x(7) x(8) ...
+        x(9) x(10) alpha0 x(12) x(13) alpha0 x(15)]
+if USETRIM
+    trim_hist = [];
+    InitParam = [0.1;0.1;0.1;0.1;0.1;0.1];
+    opt_param = InitParam;
+    [opt_param,J,ExitFlag,Output] = fminsearch('trim',InitParam);
+    opt_param
+    J
+    last_reset = 0;
+    u = [opt_param(1) opt_param(2) opt_param(3) u(4) opt_param(4) opt_param(5)];
+    x = [V*cos(opt_param(6)) x(2) V*sin(opt_param(6)) x(4) x(5) x(6) x(7) x(8) ...
+        x(9) x(10) opt_param(6) x(12)];
+end
+
+%% Simulation
+tstart = tic;
+tspan = [0:0.1:100];
+opts = odeset('Events',@events);
+[t,x,te,xe] = ode15s(@eom,tspan,x0,opts);
+
+x(end-1:end,:)
+
+% figure()
+% plot(t,x(:,7))
+% hold on
+% plot(t,x(:,8),'r')
+% plot(t,-x(:,9),'g')
+% xlim([0 100])
+% grid on
+% hold off
+% figure()
+% plot3(x(:,7),x(:,8),-x(:,9))
+% xlabel('x')
+% ylabel('y')
+% zlabel('z')
+% grid on
+
+toc(tstart)
+
+figure()
+subplot(2,3,1), plot(t,x(:,7)*3.28), grid on
+    xlabel('time (s)')
+    ylabel('x_inertial (north - ft)')
+subplot(2,3,2), plot(t,x(:,8)*3.28), grid on
+    xlabel('time (s)')
+    ylabel('y_inertial (east - ft)')
+subplot(2,3,3), plot(t,x(:,9)*3.28), grid on
+    xlabel('time (s)')
+    ylabel('z_inertial (altitude - ft)')
+subplot(2,3,4), plot(t,x(:,10)*180/pi), grid on
+    xlabel('time (s)')
+    ylabel('phi (deg)')
+subplot(2,3,5), plot(t,x(:,11)*180/pi), grid on
+    xlabel('time (s)')
+    ylabel('theta (deg)')
+subplot(2,3,6), plot(t,x(:,12)*180/pi), grid on
+    xlabel('time (s)')
+    ylabel('psi (deg)')
+
+figure()
+Vt = sqrt(x(:,1).^2+x(:,2).^2+x(:,3));
+subplot(2,3,1), plot(t,Vt*3.28), grid on
+    xlabel('time (s)')
+    ylabel('velocity (ft/s)')
+subplot(2,3,2), plot(t,atan2(x(:,3),x(:,1))*180/pi), grid on
+    xlabel('time (s)')
+    ylabel('angle of attack (deg)')
+subplot(2,3,3), plot(t,asin(x(:,2)./Vt*180/pi)), grid on
+    xlabel('time (s)')
+    ylabel('side slip (deg)')
+subplot(2,3,4), plot(t,x(:,4)*180/pi), grid on
+    xlabel('time (s)')
+    ylabel('roll rate (deg/s)')
+subplot(2,3,5), plot(t,x(:,5)*180/pi), grid on
+    xlabel('time (s)')
+    ylabel('pitch rate (deg/s)')
+subplot(2,3,6), plot(t,x(:,6)*180/pi), grid on
+    xlabel('time (s)')
+    ylabel('yaw rate (deg/s)')
+    
+% figure()
+% subplot(2,2,1), plot(t,u(:,6)*MAX_THRUST*0.2248,'-'), grid on
+%     xlabel('thrust (lb)')
+%     ylabel('time (s)')
+% subplot(2,2,2), plot(t,u(:,1)*180/pi,'-'), grid on
+%     xlabel('dEl (deg)')
+%     ylabel('time (s)')
+% subplot(2,2,3), plot(t,u(:,2)*180/pi,'-'), grid on
+%     xlabel('dAil (deg)')
+%     ylabel('time (s)')
+% subplot(2,2,4), plot(t,u(:,3)*180/pi,'-'), grid on
+%     xlabel('dRud (deg)')
+%     ylabel('time (s)')
