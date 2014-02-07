@@ -16,12 +16,12 @@
 %       Characteristics of an Advanced F-16 Derivative Aircraft Configuration,"
 %       NASA TP-3355, Jun. 1993.
 
-% close all;
+close all;
 clear all; clc;
 
 global u x V trim_hist opt_param ACTIVECONTROL last_reset MAX_THRUST
 
-USETRIM = 0;
+USETRIM = 1;
 ACTIVECONTROL = 0;
 MAX_THRUST = 106000;    % N
 
@@ -61,56 +61,53 @@ u0(5) = dLEF0;
 u0(6) = thrust0/MAX_THRUST;
 
 u = u0;
-x0 = [x(13)*cos(alpha0) x(2) x(13)*sin(alpha0) x(4) x(5) x(6) x(7) x(8) ...
-        x(9) x(10) alpha0 x(12) x(13) alpha0 x(15)]
+
 if USETRIM
     trim_hist = [];
-    InitParam = [0.1;0.1;0.1;0.1;0.1;0.1];
-    opt_param = InitParam;
-    [opt_param,J,ExitFlag,Output] = fminsearch('trim',InitParam);
-    opt_param
-    J
+    InitParam = [-0.0202;-0.0019;-9.7255e-4;0;0.3192;-0.0083];
+    [opt_param,J,ExitFlag,Output] = fminsearch('trim',InitParam)
     last_reset = 0;
     u = [opt_param(1) opt_param(2) opt_param(3) u(4) opt_param(4) opt_param(5)];
-    x = [V*cos(opt_param(6)) x(2) V*sin(opt_param(6)) x(4) x(5) x(6) x(7) x(8) ...
-        x(9) x(10) opt_param(6) x(12)];
+    x0 = [V*cos(opt_param(6)) x(2) V*sin(opt_param(6)) x(4) x(5) x(6) x(7) x(8) ...
+        x(9) x(10) opt_param(6) x(12) x(13) opt_param(6) x(15)];
+else
+    x0 = [x(13)*cos(alpha0) x(2) x(13)*sin(alpha0) x(4) x(5) x(6) x(7) x(8) ...
+        x(9) x(10) alpha0 x(12) x(13) alpha0 x(15)];
 end
-
 %% Simulation
 tstart = tic;
-tspan = [0:0.1:100];
+tend = 200;
+tspan = [0:tend];
 opts = odeset('Events',@events);
 [t,x,te,xe] = ode15s(@eom,tspan,x0,opts);
 
 x(end-1:end,:)
 
-% figure()
-% plot(t,x(:,7))
-% hold on
-% plot(t,x(:,8),'r')
-% plot(t,-x(:,9),'g')
-% xlim([0 100])
-% grid on
-% hold off
-% figure()
-% plot3(x(:,7),x(:,8),-x(:,9))
-% xlabel('x')
-% ylabel('y')
-% zlabel('z')
-% grid on
+figure()
+subplot(1,2,1), plot3(x(:,7),x(:,8),x(:,9)), grid on
+    xlabel('x')
+    ylabel('y')
+    zlabel('z')
+subplot(1,2,2), plot(t,x(:,7)), grid on
+    hold on
+    plot(t,x(:,8),'r')
+    plot(t,x(:,9),'g')
+    xlim([0 tend])
+    legend('north (m)','east (m)','altitude (m)')
+    hold off
 
 toc(tstart)
 
 figure()
-subplot(2,3,1), plot(t,x(:,7)*3.28), grid on
+subplot(2,3,1), plot(t,x(:,7)), grid on
     xlabel('time (s)')
-    ylabel('x_inertial (north - ft)')
-subplot(2,3,2), plot(t,x(:,8)*3.28), grid on
+    ylabel('x_i_n_e_r_t_i_a_l (north - m)')
+subplot(2,3,2), plot(t,x(:,8)), grid on
     xlabel('time (s)')
-    ylabel('y_inertial (east - ft)')
-subplot(2,3,3), plot(t,x(:,9)*3.28), grid on
+    ylabel('y_i_n_e_r_t_i_a_l (east - m)')
+subplot(2,3,3), plot(t,x(:,9)), grid on
     xlabel('time (s)')
-    ylabel('z_inertial (altitude - ft)')
+    ylabel('z_i_n_e_r_t_i_a_l (altitude - m)')
 subplot(2,3,4), plot(t,x(:,10)*180/pi), grid on
     xlabel('time (s)')
     ylabel('phi (deg)')
@@ -123,9 +120,9 @@ subplot(2,3,6), plot(t,x(:,12)*180/pi), grid on
 
 figure()
 Vt = sqrt(x(:,1).^2+x(:,2).^2+x(:,3));
-subplot(2,3,1), plot(t,Vt*3.28), grid on
+subplot(2,3,1), plot(t,Vt), grid on
     xlabel('time (s)')
-    ylabel('velocity (ft/s)')
+    ylabel('velocity (m/s)')
 subplot(2,3,2), plot(t,atan2(x(:,3),x(:,1))*180/pi), grid on
     xlabel('time (s)')
     ylabel('angle of attack (deg)')

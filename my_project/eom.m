@@ -3,7 +3,7 @@
 % dynamics
 function x_dot = eom(t,x)
 %%
-% Based on Robert Stengel's Flight Dynamics slides:
+% Based on Robert Stengel's [1] Flight Dynamics slides:
 % http://www.princeton.edu/~stengel/MAE331Lecture10.pdf
 %
 % Input:
@@ -50,7 +50,6 @@ thrust = u(6)*MAX_THRUST;
 
 %%
 % Get atmospheric data
-wind = [0;0;0];
 [rho,pres,temp,a] = atmos(x(9));
 
 %%
@@ -67,11 +66,6 @@ if isnan(beta)
 end
 mach = V/a;
 qbar = 0.5*rho*V^2;
-
-x(1) = V*cos(alpha)*cos(beta);
-x(2) = V*sin(beta);
-x(3) = V*sin(alpha)*cos(beta);
-
 qbarS = qbar*S;
 
 [Cx,Cy,Cz,Cl,Cm,Cn] = aerodata(alpha*180/pi,beta*180/pi,u(1)*180/pi, ...
