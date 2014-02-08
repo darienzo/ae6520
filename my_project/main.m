@@ -1,4 +1,6 @@
 %% Main function for Aircraft Simulator
+function main(USETRIM,ACTIVECONTROL,ANIMATE,PLOT,el0,ail0,rud0,dLEF0, ...
+    alpha0,thrust0,vel0,alt0,TRIM_COND,tend)
 % This is the script to run the simulation
 %
 % References:
@@ -17,28 +19,34 @@
 %       NASA TP-3355, Jun. 1993.
 
 close all;
-clear all; clc;
+% clear all;
+clc;
 
-global u x V trim_hist opt_param ACTIVECONTROL last_reset
+global u x V trim_hist opt_param last_reset RETRIM
 global MAX_THRUST R_phi R_theta R_psi
 
-USETRIM = 1;
-ACTIVECONTROL = 0;
-ANIMATE = 1;
-PLOT = 1;
+if ACTIVECONTROL
+    RETRIM = true;
+else
+    RETRIM = false;
+end
+% USETRIM = 1;
+% ACTIVECONTROL = 0;
+% ANIMATE = 1;
+% PLOT = 1;
 % Trim condition (1=straight and level, 2=const. roll, 3=const. pull-up,
 % 4=const. turn)
 TRIM_COND = 4;
 
 MAX_THRUST = 106000;    % N
 
-thrust0 = 7605.7782 *4.4482216152605;
-el0 = -1.1588       *pi/180;
-ail0 = -0.10948     *pi/180;
-rud0 = -0.055723     *pi/180;
-alpha0 = -0.47373 *pi/180;
-dLEF0 = 0           *pi/180;
-vel0 = 499.99392;
+% thrust0 = 0.3192;
+% el0 = -1.1588       *pi/180;
+% ail0 = -0.10948     *pi/180;
+% rud0 = -0.055723     *pi/180;
+% alpha0 = -0.47373 *pi/180;
+% dLEF0 = 0           *pi/180;
+% vel0 = 499.99392;
 
 % Set rotation rates (deg/s)
 R_phi = 2;  R_theta = 10;   R_psi = 10;
@@ -66,7 +74,7 @@ x0(5) = q;
 x0(6) = r;
 x0(7) = 0;
 x0(8) = 0;
-x0(9) = 9144;
+x0(9) = alt0;
 x0(10) = 0;
 x0(11) = alpha0;
 x0(12) = 0;
@@ -82,7 +90,7 @@ u0(2) = ail0;
 u0(3) = rud0;
 u0(4) = 0;
 u0(5) = dLEF0;
-u0(6) = thrust0/MAX_THRUST;
+u0(6) = thrust0;
 
 u = u0;
 
@@ -100,9 +108,9 @@ else
 end
 %% Simulation
 tstart = tic;
-tend = 30;
+% tend = 200;
 tspan = [0:0.1:tend];
-opts = odeset('Events',@events);
+opts = odeset('Events',@ode_events);
 [t,x,te,xe] = ode15s(@eom,tspan,x0,opts);
 
 x(end-1:end,:)
@@ -190,8 +198,8 @@ if ANIMATE
         idx = h.createBody('falcon.ac','Ac3d');
         simdata = [t,x(:,7),x(:,8),x(:,9),x(:,10),x(:,11),x(:,12)];
         h.Bodies{1}.TimeSeriesSource = simdata;
-        h.show();
         h.Camera.PositionFcn = @staticCameraPosition;
+        h.show();
         h.play();
     else
         warning(strcat('Aerospace Toolbox license missing.  It is', ...
