@@ -1,8 +1,8 @@
 function J = trim(opt_param)
 
-global x u V trim_hist
+global x u V trim_hist R_phi R_theta R_psi
 
-weight = [0 0 0 10 10 10 0 0 5 10 10 10 2 10 10];
+weight = [0 0 0 10 10 10 0 0 5 10 10 10 R_phi R_theta R_psi];
 R = diag(weight);
  
 % Keep values within limits
