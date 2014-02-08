@@ -67,6 +67,8 @@ set(findobj('Tag','plot_output'),'Value',1);
 set(findobj('Tag','animate_output'),'Value',1);
 
 % Set manual IC off
+set(findobj('Tag','trim_inp_tag'),'Enable','off');
+set(findobj('Tag','text3'),'Enable','off');
 set(findobj('Tag','el0_tag'),'Enable','off');
 set(findobj('Tag','ail0_tag'),'Enable','off');
 set(findobj('Tag','rud0_tag'),'Enable','off');
@@ -80,9 +82,10 @@ set(findobj('Tag','text8'),'Enable','off');
 set(findobj('Tag','text9'),'Enable','off');
 set(findobj('Tag','text10'),'Enable','off');
 
-% Set initial velocity, altitude, and tend
+% Set initial velocity, altitude, trim input, and tend
 set(findobj('Tag','vel0_tag'),'String','500');
 set(findobj('Tag','alt0_tag'),'String','9144');
+set(findobj('Tag','trim_inp_tag'),'String','1');
 set(findobj('Tag','tend_tag'),'String','30');
 
 
@@ -110,12 +113,16 @@ PLOT = get(findobj('Tag','plot_output'),'Value');
 
 velocity = str2double(get(findobj('Tag','vel0_tag'),'String'));
 altitude = str2double(get(findobj('Tag','alt0_tag'),'String'));
+trim_inp = 0;
 tend = str2double(get(findobj('Tag','tend_tag'),'String'));
 
 if USETRIM
     el0 = 0;    ail0 = 0;   rud0 = 0;   dLEF0 = 0;
     alpha0 = 0;     thrust0 = 0;
     TRIM_COND = get(findobj('Tag','trim_cond_tag'),'Value');
+    if TRIM_COND ~= 1
+        trim_inp = str2double(get(findobj('Tag','trim_inp_tag'),'String'))*pi/180;
+    end
 else
     el0 = str2double(get(findobj('Tag','el0_tag'),'String'))*pi/180;
     ail0 = str2double(get(findobj('Tag','ail0_tag'),'String'))*pi/180;
@@ -128,7 +135,7 @@ end
 
 % Start simulation
 main(USETRIM,ACTIVECONTROL,ANIMATE,PLOT,el0,ail0,rud0,dLEF0,alpha0, ...
-    thrust0,velocity,altitude,TRIM_COND,tend)
+    thrust0,velocity,altitude,TRIM_COND,trim_inp,tend)
 
 
 % --- Executes on button press in plot_output.
@@ -171,8 +178,6 @@ if ~get(hObject,'Value')
     set(findobj('Tag','text4'),'Enable','off');
     set(findobj('Tag','trim_inp_tag'),'Enable','off');
     set(findobj('Tag','text3'),'Enable','off');
-    set(findobj('Tag','trim_inp_tag'),'Enable','off');
-    set(findobj('Tag','trim_inp_tag'),'Enable','off');
     set(findobj('Tag','retrim_tag'),'Enable','off');
     
     % Set manual IC on
@@ -194,8 +199,6 @@ else
     set(findobj('Tag','text4'),'Enable','on');
     set(findobj('Tag','trim_inp_tag'),'Enable','on');
     set(findobj('Tag','text3'),'Enable','on');
-    set(findobj('Tag','trim_inp_tag'),'Enable','on');
-    set(findobj('Tag','trim_inp_tag'),'Enable','on');
     set(findobj('Tag','retrim_tag'),'Enable','on');
     
     % Set manual IC off
@@ -222,7 +225,15 @@ function trim_cond_tag_Callback(hObject, eventdata, handles)
 
 % Hints: contents = cellstr(get(hObject,'String')) returns trim_cond_tag contents as cell array
 %        contents{get(hObject,'Value')} returns selected item from trim_cond_tag
-
+trim_cond = get(hObject,'Value');
+if trim_cond == 1
+    set(findobj('Tag','trim_inp_tag'),'Enable','off');
+    set(findobj('Tag','text3'),'Enable','off');
+else
+    set(findobj('Tag','trim_inp_tag'),'Enable','on');
+    set(findobj('Tag','text3'),'Enable','on');
+end
+    
 
 % --- Executes during object creation, after setting all properties.
 function trim_cond_tag_CreateFcn(hObject, eventdata, handles)

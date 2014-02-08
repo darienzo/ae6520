@@ -1,6 +1,6 @@
 %% Main function for Aircraft Simulator
 function main(USETRIM,ACTIVECONTROL,ANIMATE,PLOT,el0,ail0,rud0,dLEF0, ...
-    alpha0,thrust0,vel0,alt0,TRIM_COND,tend)
+    alpha0,thrust0,vel0,alt0,TRIM_COND,trim_inp,tend)
 % This is the script to run the simulation
 %
 % References:
@@ -36,7 +36,7 @@ end
 % PLOT = 1;
 % Trim condition (1=straight and level, 2=const. roll, 3=const. pull-up,
 % 4=const. turn)
-TRIM_COND = 4;
+% TRIM_COND = 4;
 
 MAX_THRUST = 106000;    % N
 
@@ -54,13 +54,13 @@ switch TRIM_COND
     case 1
         p = 0;  q = 0;  r = 0;
     case 2
-        p = 1;  q = 0;  r = 0;
+        p = trim_inp;  q = 0;  r = 0;
         R_phi = 0;
     case 3
-        p = 0;  q = 1;  r = 0;
+        p = 0;  q = trim_inp;  r = 0;
         R_theta = 0;
     case 4
-        p = 0;  q = 0;  r = 1;
+        p = 0;  q = 0;  r = trim_inp;
         R_psi = 0;
 end
 p = p*pi/180;   q = q*pi/180;   r = r*pi/180;
