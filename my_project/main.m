@@ -37,6 +37,7 @@ end
 % Trim condition (1=straight and level, 2=const. roll, 3=const. pull-up,
 % 4=const. turn)
 % TRIM_COND = 4;
+LINEAR = 1;
 
 MAX_THRUST = 106000;    % N
 
@@ -106,10 +107,25 @@ else
     x0 = [x(13)*cos(alpha0) x(2) x(13)*sin(alpha0) x(4) x(5) x(6) x(7) x(8) ...
         x(9) x(10) alpha0 x(12) x(13) alpha0 x(15)];
 end
+
+%% Linearize
+t0 = 0;
+if LINEAR
+    thresh = 0.1*ones(21,1);
+    x_tot = [x';u'];
+    xdot_tot = linearize_model(t0,x_tot);
+    [dFdX,fac] = numjac('linearize_model',t0,x_tot,xdot_tot,thresh,[],0);
+    A = dFdX(1:15,1:15)
+    B = dFdX(1:15,16:21)
+    C = eye(15);
+    D = zeros(15,6);
+    save ('SSmatrix','A','B','C','D')
+end
+
 %% Simulation
 tstart = tic;
 % tend = 200;
-tspan = [0:0.1:tend];
+tspan = [t0:0.1:tend];
 opts = odeset('Events',@ode_events);
 [t,x,te,xe] = ode15s(@eom,tspan,x0,opts);
 

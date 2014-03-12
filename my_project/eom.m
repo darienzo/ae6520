@@ -21,6 +21,9 @@ function x_dot = eom(t,x)
 %       x(10) = phi (roll)
 %       x(11) = theta (pitch)
 %       x(12) = psi (yaw)
+%       x(13) = V (total velocity)
+%       x(14) = alpha (angle of attack)
+%       x(15) = beta (angle of sideslip)
 %
 % Output:
 %  Time derivative of state vector x
