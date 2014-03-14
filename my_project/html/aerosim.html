@@ -1,0 +1,1028 @@
+
+<!DOCTYPE html
+  PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html><head>
+      <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+   <!--
+This HTML was auto-generated from MATLAB code.
+To make changes, update the MATLAB code and republish this document.
+      --><title>aerosim</title><meta name="generator" content="MATLAB 8.1"><link rel="schema.DC" href="http://purl.org/dc/elements/1.1/"><meta name="DC.date" content="2014-03-13"><meta name="DC.source" content="aerosim.m"><style type="text/css">
+html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,sub,sup,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
+
+html { min-height:100%; margin-bottom:1px; }
+html body { height:100%; margin:0px; font-family:Arial, Helvetica, sans-serif; font-size:10px; color:#000; line-height:140%; background:#fff none; overflow-y:scroll; }
+html body td { vertical-align:top; text-align:left; }
+
+h1 { padding:0px; margin:0px 0px 25px; font-family:Arial, Helvetica, sans-serif; font-size:1.5em; color:#d55000; line-height:100%; font-weight:normal; }
+h2 { padding:0px; margin:0px 0px 8px; font-family:Arial, Helvetica, sans-serif; font-size:1.2em; color:#000; font-weight:bold; line-height:140%; border-bottom:1px solid #d6d4d4; display:block; }
+h3 { padding:0px; margin:0px 0px 5px; font-family:Arial, Helvetica, sans-serif; font-size:1.1em; color:#000; font-weight:bold; line-height:140%; }
+
+a { color:#005fce; text-decoration:none; }
+a:hover { color:#005fce; text-decoration:underline; }
+a:visited { color:#004aa0; text-decoration:none; }
+
+p { padding:0px; margin:0px 0px 20px; }
+img { padding:0px; margin:0px 0px 20px; border:none; }
+p img, pre img, tt img, li img { margin-bottom:0px; } 
+
+ul { padding:0px; margin:0px 0px 20px 23px; list-style:square; }
+ul li { padding:0px; margin:0px 0px 7px 0px; }
+ul li ul { padding:5px 0px 0px; margin:0px 0px 7px 23px; }
+ul li ol li { list-style:decimal; }
+ol { padding:0px; margin:0px 0px 20px 0px; list-style:decimal; }
+ol li { padding:0px; margin:0px 0px 7px 23px; list-style-type:decimal; }
+ol li ol { padding:5px 0px 0px; margin:0px 0px 7px 0px; }
+ol li ol li { list-style-type:lower-alpha; }
+ol li ul { padding-top:7px; }
+ol li ul li { list-style:square; }
+
+.content { font-size:1.2em; line-height:140%; padding: 20px; }
+
+pre, tt, code { font-size:12px; }
+pre { margin:0px 0px 20px; }
+pre.error { color:red; }
+pre.codeinput { padding:10px; border:1px solid #d3d3d3; background:#f7f7f7; }
+pre.codeoutput { padding:10px 11px; margin:0px 0px 20px; color:#4c4c4c; }
+
+@media print { pre.codeinput, pre.codeoutput { word-wrap:break-word; width:100%; } }
+
+span.keyword { color:#0000FF }
+span.comment { color:#228B22 }
+span.string { color:#A020F0 }
+span.untermstring { color:#B20000 }
+span.syscmd { color:#B28C00 }
+
+.footer { width:auto; padding:10px 0px; margin:25px 0px 0px; border-top:1px dotted #878787; font-size:0.8em; line-height:140%; font-style:italic; color:#878787; text-align:left; float:none; }
+.footer p { margin:0px; }
+.footer a { color:#878787; }
+.footer a:hover { color:#878787; text-decoration:underline; }
+.footer a:visited { color:#878787; }
+
+table th { padding:7px 5px; text-align:left; vertical-align:middle; border: 1px solid #d6d4d4; font-weight:bold; }
+table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px solid #d6d4d4; }
+
+
+
+
+
+  </style></head><body><div class="content"><pre class="codeinput"><span class="keyword">function</span> varargout = aerosim(varargin)
+<span class="comment">% AEROSIM MATLAB code for aerosim.fig</span>
+<span class="comment">%      AEROSIM, by itself, creates a new AEROSIM or raises the existing</span>
+<span class="comment">%      singleton*.</span>
+<span class="comment">%</span>
+<span class="comment">%      H = AEROSIM returns the handle to a new AEROSIM or the handle to</span>
+<span class="comment">%      the existing singleton*.</span>
+<span class="comment">%</span>
+<span class="comment">%      AEROSIM('CALLBACK',hObject,eventData,handles,...) calls the local</span>
+<span class="comment">%      function named CALLBACK in AEROSIM.M with the given input arguments.</span>
+<span class="comment">%</span>
+<span class="comment">%      AEROSIM('Property','Value',...) creates a new AEROSIM or raises the</span>
+<span class="comment">%      existing singleton*.  Starting from the left, property value pairs are</span>
+<span class="comment">%      applied to the GUI before aerosim_OpeningFcn gets called.  An</span>
+<span class="comment">%      unrecognized property name or invalid value makes property application</span>
+<span class="comment">%      stop.  All inputs are passed to aerosim_OpeningFcn via varargin.</span>
+<span class="comment">%</span>
+<span class="comment">%      *See GUI Options on GUIDE's Tools menu.  Choose "GUI allows only one</span>
+<span class="comment">%      instance to run (singleton)".</span>
+<span class="comment">%</span>
+<span class="comment">% See also: GUIDE, GUIDATA, GUIHANDLES</span>
+
+<span class="comment">% Edit the above text to modify the response to help aerosim</span>
+
+<span class="comment">% Last Modified by GUIDE v2.5 07-Feb-2014 22:19:16</span>
+
+<span class="comment">% Begin initialization code - DO NOT EDIT</span>
+gui_Singleton = 1;
+gui_State = struct(<span class="string">'gui_Name'</span>,       mfilename, <span class="keyword">...</span>
+                   <span class="string">'gui_Singleton'</span>,  gui_Singleton, <span class="keyword">...</span>
+                   <span class="string">'gui_OpeningFcn'</span>, @aerosim_OpeningFcn, <span class="keyword">...</span>
+                   <span class="string">'gui_OutputFcn'</span>,  @aerosim_OutputFcn, <span class="keyword">...</span>
+                   <span class="string">'gui_LayoutFcn'</span>,  [] , <span class="keyword">...</span>
+                   <span class="string">'gui_Callback'</span>,   []);
+<span class="keyword">if</span> nargin &amp;&amp; ischar(varargin{1})
+    gui_State.gui_Callback = str2func(varargin{1});
+<span class="keyword">end</span>
+
+<span class="keyword">if</span> nargout
+    [varargout{1:nargout}] = gui_mainfcn(gui_State, varargin{:});
+<span class="keyword">else</span>
+    gui_mainfcn(gui_State, varargin{:});
+<span class="keyword">end</span>
+<span class="comment">% End initialization code - DO NOT EDIT</span>
+
+
+<span class="comment">% --- Executes just before aerosim is made visible.</span>
+<span class="keyword">function</span> aerosim_OpeningFcn(hObject, eventdata, handles, varargin)
+<span class="comment">% This function has no output args, see OutputFcn.</span>
+<span class="comment">% hObject    handle to figure</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    structure with handles and user data (see GUIDATA)</span>
+<span class="comment">% varargin   command line arguments to aerosim (see VARARGIN)</span>
+
+<span class="comment">% Choose default command line output for aerosim</span>
+handles.output = hObject;
+
+<span class="comment">% Update handles structure</span>
+guidata(hObject, handles);
+
+<span class="comment">% UIWAIT makes aerosim wait for user response (see UIRESUME)</span>
+<span class="comment">% uiwait(handles.figure1);</span>
+
+<span class="comment">% Set Trim, Plot, and Animate to on</span>
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'trim_tag'</span>),<span class="string">'Value'</span>,1);
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'plot_output'</span>),<span class="string">'Value'</span>,1);
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'animate_output'</span>),<span class="string">'Value'</span>,1);
+
+<span class="comment">% Set manual IC off</span>
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'trim_inp_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'text3'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'el0_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'ail0_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'rud0_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'dLEF0_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'alpha0_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'thrust0_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'text5'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'text6'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'text7'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'text8'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'text9'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'text10'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+
+<span class="comment">% Set initial velocity, altitude, trim input, and tend</span>
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'vel0_tag'</span>),<span class="string">'String'</span>,<span class="string">'500'</span>);
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'alt0_tag'</span>),<span class="string">'String'</span>,<span class="string">'9144'</span>);
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'trim_inp_tag'</span>),<span class="string">'String'</span>,<span class="string">'1'</span>);
+set(findobj(<span class="string">'Tag'</span>,<span class="string">'tend_tag'</span>),<span class="string">'String'</span>,<span class="string">'30'</span>);
+
+
+<span class="comment">% --- Outputs from this function are returned to the command line.</span>
+<span class="keyword">function</span> varargout = aerosim_OutputFcn(hObject, eventdata, handles)
+<span class="comment">% varargout  cell array for returning output args (see VARARGOUT);</span>
+<span class="comment">% hObject    handle to figure</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    structure with handles and user data (see GUIDATA)</span>
+
+<span class="comment">% Get default command line output from handles structure</span>
+varargout{1} = handles.output;
+
+
+<span class="comment">% --- Executes on button press in start_sim.</span>
+<span class="keyword">function</span> start_sim_Callback(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to start_sim (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    structure with handles and user data (see GUIDATA)</span>
+
+USETRIM = get(findobj(<span class="string">'Tag'</span>,<span class="string">'trim_tag'</span>),<span class="string">'Value'</span>);
+ACTIVECONTROL = get(findobj(<span class="string">'Tag'</span>,<span class="string">'retrim_tag'</span>),<span class="string">'Value'</span>);
+ANIMATE = get(findobj(<span class="string">'Tag'</span>,<span class="string">'animate_output'</span>),<span class="string">'Value'</span>);
+PLOT = get(findobj(<span class="string">'Tag'</span>,<span class="string">'plot_output'</span>),<span class="string">'Value'</span>);
+
+velocity = str2double(get(findobj(<span class="string">'Tag'</span>,<span class="string">'vel0_tag'</span>),<span class="string">'String'</span>));
+altitude = str2double(get(findobj(<span class="string">'Tag'</span>,<span class="string">'alt0_tag'</span>),<span class="string">'String'</span>));
+trim_inp = 0;
+tend = str2double(get(findobj(<span class="string">'Tag'</span>,<span class="string">'tend_tag'</span>),<span class="string">'String'</span>));
+
+<span class="keyword">if</span> USETRIM
+    el0 = 0;    ail0 = 0;   rud0 = 0;   dLEF0 = 0;
+    alpha0 = 0;     thrust0 = 0;
+    TRIM_COND = get(findobj(<span class="string">'Tag'</span>,<span class="string">'trim_cond_tag'</span>),<span class="string">'Value'</span>);
+    <span class="keyword">if</span> TRIM_COND ~= 1
+        trim_inp = str2double(get(findobj(<span class="string">'Tag'</span>,<span class="string">'trim_inp_tag'</span>),<span class="string">'String'</span>))*pi/180;
+    <span class="keyword">end</span>
+<span class="keyword">else</span>
+    el0 = str2double(get(findobj(<span class="string">'Tag'</span>,<span class="string">'el0_tag'</span>),<span class="string">'String'</span>))*pi/180;
+    ail0 = str2double(get(findobj(<span class="string">'Tag'</span>,<span class="string">'ail0_tag'</span>),<span class="string">'String'</span>))*pi/180;
+    rud0 = str2double(get(findobj(<span class="string">'Tag'</span>,<span class="string">'rud0_tag'</span>),<span class="string">'String'</span>))*pi/180;
+    dLEF0 = str2double(get(findobj(<span class="string">'Tag'</span>,<span class="string">'dLEF0_tag'</span>),<span class="string">'String'</span>))*pi/180;
+    alpha0 = str2double(get(findobj(<span class="string">'Tag'</span>,<span class="string">'alpha0_tag'</span>),<span class="string">'String'</span>))*pi/180;
+    thrust0 = str2double(get(findobj(<span class="string">'Tag'</span>,<span class="string">'thrust0_tag'</span>),<span class="string">'String'</span>))*pi/180;
+    TRIM_COND = 1;
+<span class="keyword">end</span>
+
+<span class="comment">% Start simulation</span>
+main(USETRIM,ACTIVECONTROL,ANIMATE,PLOT,el0,ail0,rud0,dLEF0,alpha0, <span class="keyword">...</span>
+    thrust0,velocity,altitude,TRIM_COND,trim_inp,tend)
+
+
+<span class="comment">% --- Executes on button press in plot_output.</span>
+<span class="keyword">function</span> plot_output_Callback(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to plot_output (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    structure with handles and user data (see GUIDATA)</span>
+
+<span class="comment">% Hint: get(hObject,'Value') returns toggle state of plot_output</span>
+
+
+<span class="comment">% --- Executes on button press in animate_output.</span>
+<span class="keyword">function</span> animate_output_Callback(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to animate_output (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    structure with handles and user data (see GUIDATA)</span>
+
+<span class="comment">% Hint: get(hObject,'Value') returns toggle state of animate_output</span>
+
+
+<span class="comment">% --- Executes on button press in retrim_tag.</span>
+<span class="keyword">function</span> retrim_tag_Callback(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to retrim_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    structure with handles and user data (see GUIDATA)</span>
+
+<span class="comment">% Hint: get(hObject,'Value') returns toggle state of retrim_tag</span>
+
+
+<span class="comment">% --- Executes on button press in trim_tag.</span>
+<span class="keyword">function</span> trim_tag_Callback(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to trim_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    structure with handles and user data (see GUIDATA)</span>
+
+<span class="comment">% Hint: get(hObject,'Value') returns toggle state of trim_tag</span>
+<span class="keyword">if</span> ~get(hObject,<span class="string">'Value'</span>)
+    <span class="comment">% Set trim options to off</span>
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'trim_cond_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'text4'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'trim_inp_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'text3'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'retrim_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+
+    <span class="comment">% Set manual IC on</span>
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'el0_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'on'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'ail0_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'on'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'rud0_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'on'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'dLEF0_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'on'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'alpha0_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'on'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'thrust0_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'on'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'text5'</span>),<span class="string">'Enable'</span>,<span class="string">'on'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'text6'</span>),<span class="string">'Enable'</span>,<span class="string">'on'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'text7'</span>),<span class="string">'Enable'</span>,<span class="string">'on'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'text8'</span>),<span class="string">'Enable'</span>,<span class="string">'on'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'text9'</span>),<span class="string">'Enable'</span>,<span class="string">'on'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'text10'</span>),<span class="string">'Enable'</span>,<span class="string">'on'</span>);
+<span class="keyword">else</span>
+    <span class="comment">% Set trim options to on</span>
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'trim_cond_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'on'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'text4'</span>),<span class="string">'Enable'</span>,<span class="string">'on'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'trim_inp_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'on'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'text3'</span>),<span class="string">'Enable'</span>,<span class="string">'on'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'retrim_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'on'</span>);
+
+    <span class="comment">% Set manual IC off</span>
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'el0_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'ail0_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'rud0_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'dLEF0_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'alpha0_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'thrust0_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'text5'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'text6'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'text7'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'text8'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'text9'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'text10'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+<span class="keyword">end</span>
+
+
+<span class="comment">% --- Executes on selection change in trim_cond_tag.</span>
+<span class="keyword">function</span> trim_cond_tag_Callback(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to trim_cond_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    structure with handles and user data (see GUIDATA)</span>
+
+<span class="comment">% Hints: contents = cellstr(get(hObject,'String')) returns trim_cond_tag contents as cell array</span>
+<span class="comment">%        contents{get(hObject,'Value')} returns selected item from trim_cond_tag</span>
+trim_cond = get(hObject,<span class="string">'Value'</span>);
+<span class="keyword">if</span> trim_cond == 1
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'trim_inp_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'text3'</span>),<span class="string">'Enable'</span>,<span class="string">'off'</span>);
+<span class="keyword">else</span>
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'trim_inp_tag'</span>),<span class="string">'Enable'</span>,<span class="string">'on'</span>);
+    set(findobj(<span class="string">'Tag'</span>,<span class="string">'text3'</span>),<span class="string">'Enable'</span>,<span class="string">'on'</span>);
+<span class="keyword">end</span>
+
+
+<span class="comment">% --- Executes during object creation, after setting all properties.</span>
+<span class="keyword">function</span> trim_cond_tag_CreateFcn(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to trim_cond_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    empty - handles not created until after all CreateFcns called</span>
+
+<span class="comment">% Hint: popupmenu controls usually have a white background on Windows.</span>
+<span class="comment">%       See ISPC and COMPUTER.</span>
+<span class="keyword">if</span> ispc &amp;&amp; isequal(get(hObject,<span class="string">'BackgroundColor'</span>), get(0,<span class="string">'defaultUicontrolBackgroundColor'</span>))
+    set(hObject,<span class="string">'BackgroundColor'</span>,<span class="string">'white'</span>);
+<span class="keyword">end</span>
+
+
+
+<span class="keyword">function</span> vel0_tag_Callback(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to vel0_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    structure with handles and user data (see GUIDATA)</span>
+
+<span class="comment">% Hints: get(hObject,'String') returns contents of vel0_tag as text</span>
+<span class="comment">%        str2double(get(hObject,'String')) returns contents of vel0_tag as a double</span>
+
+
+<span class="comment">% --- Executes during object creation, after setting all properties.</span>
+<span class="keyword">function</span> vel0_tag_CreateFcn(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to vel0_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    empty - handles not created until after all CreateFcns called</span>
+
+<span class="comment">% Hint: edit controls usually have a white background on Windows.</span>
+<span class="comment">%       See ISPC and COMPUTER.</span>
+<span class="keyword">if</span> ispc &amp;&amp; isequal(get(hObject,<span class="string">'BackgroundColor'</span>), get(0,<span class="string">'defaultUicontrolBackgroundColor'</span>))
+    set(hObject,<span class="string">'BackgroundColor'</span>,<span class="string">'white'</span>);
+<span class="keyword">end</span>
+
+
+
+<span class="keyword">function</span> alt0_tag_Callback(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to alt0_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    structure with handles and user data (see GUIDATA)</span>
+
+<span class="comment">% Hints: get(hObject,'String') returns contents of alt0_tag as text</span>
+<span class="comment">%        str2double(get(hObject,'String')) returns contents of alt0_tag as a double</span>
+
+
+<span class="comment">% --- Executes during object creation, after setting all properties.</span>
+<span class="keyword">function</span> alt0_tag_CreateFcn(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to alt0_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    empty - handles not created until after all CreateFcns called</span>
+
+<span class="comment">% Hint: edit controls usually have a white background on Windows.</span>
+<span class="comment">%       See ISPC and COMPUTER.</span>
+<span class="keyword">if</span> ispc &amp;&amp; isequal(get(hObject,<span class="string">'BackgroundColor'</span>), get(0,<span class="string">'defaultUicontrolBackgroundColor'</span>))
+    set(hObject,<span class="string">'BackgroundColor'</span>,<span class="string">'white'</span>);
+<span class="keyword">end</span>
+
+
+
+<span class="keyword">function</span> trim_inp_tag_Callback(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to trim_inp_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    structure with handles and user data (see GUIDATA)</span>
+
+<span class="comment">% Hints: get(hObject,'String') returns contents of trim_inp_tag as text</span>
+<span class="comment">%        str2double(get(hObject,'String')) returns contents of trim_inp_tag as a double</span>
+
+
+<span class="comment">% --- Executes during object creation, after setting all properties.</span>
+<span class="keyword">function</span> trim_inp_tag_CreateFcn(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to trim_inp_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    empty - handles not created until after all CreateFcns called</span>
+
+<span class="comment">% Hint: edit controls usually have a white background on Windows.</span>
+<span class="comment">%       See ISPC and COMPUTER.</span>
+<span class="keyword">if</span> ispc &amp;&amp; isequal(get(hObject,<span class="string">'BackgroundColor'</span>), get(0,<span class="string">'defaultUicontrolBackgroundColor'</span>))
+    set(hObject,<span class="string">'BackgroundColor'</span>,<span class="string">'white'</span>);
+<span class="keyword">end</span>
+
+
+
+<span class="keyword">function</span> el0_tag_Callback(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to el0_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    structure with handles and user data (see GUIDATA)</span>
+
+<span class="comment">% Hints: get(hObject,'String') returns contents of el0_tag as text</span>
+<span class="comment">%        str2double(get(hObject,'String')) returns contents of el0_tag as a double</span>
+
+
+<span class="comment">% --- Executes during object creation, after setting all properties.</span>
+<span class="keyword">function</span> el0_tag_CreateFcn(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to el0_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    empty - handles not created until after all CreateFcns called</span>
+
+<span class="comment">% Hint: edit controls usually have a white background on Windows.</span>
+<span class="comment">%       See ISPC and COMPUTER.</span>
+<span class="keyword">if</span> ispc &amp;&amp; isequal(get(hObject,<span class="string">'BackgroundColor'</span>), get(0,<span class="string">'defaultUicontrolBackgroundColor'</span>))
+    set(hObject,<span class="string">'BackgroundColor'</span>,<span class="string">'white'</span>);
+<span class="keyword">end</span>
+
+
+
+<span class="keyword">function</span> ail0_tag_Callback(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to ail0_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    structure with handles and user data (see GUIDATA)</span>
+
+<span class="comment">% Hints: get(hObject,'String') returns contents of ail0_tag as text</span>
+<span class="comment">%        str2double(get(hObject,'String')) returns contents of ail0_tag as a double</span>
+
+
+<span class="comment">% --- Executes during object creation, after setting all properties.</span>
+<span class="keyword">function</span> ail0_tag_CreateFcn(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to ail0_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    empty - handles not created until after all CreateFcns called</span>
+
+<span class="comment">% Hint: edit controls usually have a white background on Windows.</span>
+<span class="comment">%       See ISPC and COMPUTER.</span>
+<span class="keyword">if</span> ispc &amp;&amp; isequal(get(hObject,<span class="string">'BackgroundColor'</span>), get(0,<span class="string">'defaultUicontrolBackgroundColor'</span>))
+    set(hObject,<span class="string">'BackgroundColor'</span>,<span class="string">'white'</span>);
+<span class="keyword">end</span>
+
+
+
+<span class="keyword">function</span> rud0_tag_Callback(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to rud0_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    structure with handles and user data (see GUIDATA)</span>
+
+<span class="comment">% Hints: get(hObject,'String') returns contents of rud0_tag as text</span>
+<span class="comment">%        str2double(get(hObject,'String')) returns contents of rud0_tag as a double</span>
+
+
+<span class="comment">% --- Executes during object creation, after setting all properties.</span>
+<span class="keyword">function</span> rud0_tag_CreateFcn(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to rud0_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    empty - handles not created until after all CreateFcns called</span>
+
+<span class="comment">% Hint: edit controls usually have a white background on Windows.</span>
+<span class="comment">%       See ISPC and COMPUTER.</span>
+<span class="keyword">if</span> ispc &amp;&amp; isequal(get(hObject,<span class="string">'BackgroundColor'</span>), get(0,<span class="string">'defaultUicontrolBackgroundColor'</span>))
+    set(hObject,<span class="string">'BackgroundColor'</span>,<span class="string">'white'</span>);
+<span class="keyword">end</span>
+
+
+
+<span class="keyword">function</span> dLEF0_tag_Callback(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to dLEF0_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    structure with handles and user data (see GUIDATA)</span>
+
+<span class="comment">% Hints: get(hObject,'String') returns contents of dLEF0_tag as text</span>
+<span class="comment">%        str2double(get(hObject,'String')) returns contents of dLEF0_tag as a double</span>
+
+
+<span class="comment">% --- Executes during object creation, after setting all properties.</span>
+<span class="keyword">function</span> dLEF0_tag_CreateFcn(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to dLEF0_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    empty - handles not created until after all CreateFcns called</span>
+
+<span class="comment">% Hint: edit controls usually have a white background on Windows.</span>
+<span class="comment">%       See ISPC and COMPUTER.</span>
+<span class="keyword">if</span> ispc &amp;&amp; isequal(get(hObject,<span class="string">'BackgroundColor'</span>), get(0,<span class="string">'defaultUicontrolBackgroundColor'</span>))
+    set(hObject,<span class="string">'BackgroundColor'</span>,<span class="string">'white'</span>);
+<span class="keyword">end</span>
+
+
+
+<span class="keyword">function</span> alpha0_tag_Callback(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to alpha0_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    structure with handles and user data (see GUIDATA)</span>
+
+<span class="comment">% Hints: get(hObject,'String') returns contents of alpha0_tag as text</span>
+<span class="comment">%        str2double(get(hObject,'String')) returns contents of alpha0_tag as a double</span>
+
+
+<span class="comment">% --- Executes during object creation, after setting all properties.</span>
+<span class="keyword">function</span> alpha0_tag_CreateFcn(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to alpha0_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    empty - handles not created until after all CreateFcns called</span>
+
+<span class="comment">% Hint: edit controls usually have a white background on Windows.</span>
+<span class="comment">%       See ISPC and COMPUTER.</span>
+<span class="keyword">if</span> ispc &amp;&amp; isequal(get(hObject,<span class="string">'BackgroundColor'</span>), get(0,<span class="string">'defaultUicontrolBackgroundColor'</span>))
+    set(hObject,<span class="string">'BackgroundColor'</span>,<span class="string">'white'</span>);
+<span class="keyword">end</span>
+
+
+
+<span class="keyword">function</span> thrust0_tag_Callback(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to thrust0_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    structure with handles and user data (see GUIDATA)</span>
+
+<span class="comment">% Hints: get(hObject,'String') returns contents of thrust0_tag as text</span>
+<span class="comment">%        str2double(get(hObject,'String')) returns contents of thrust0_tag as a double</span>
+
+
+<span class="comment">% --- Executes during object creation, after setting all properties.</span>
+<span class="keyword">function</span> thrust0_tag_CreateFcn(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to thrust0_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    empty - handles not created until after all CreateFcns called</span>
+
+<span class="comment">% Hint: edit controls usually have a white background on Windows.</span>
+<span class="comment">%       See ISPC and COMPUTER.</span>
+<span class="keyword">if</span> ispc &amp;&amp; isequal(get(hObject,<span class="string">'BackgroundColor'</span>), get(0,<span class="string">'defaultUicontrolBackgroundColor'</span>))
+    set(hObject,<span class="string">'BackgroundColor'</span>,<span class="string">'white'</span>);
+<span class="keyword">end</span>
+
+
+
+<span class="keyword">function</span> tend_tag_Callback(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to tend_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    structure with handles and user data (see GUIDATA)</span>
+
+<span class="comment">% Hints: get(hObject,'String') returns contents of tend_tag as text</span>
+<span class="comment">%        str2double(get(hObject,'String')) returns contents of tend_tag as a double</span>
+
+
+<span class="comment">% --- Executes during object creation, after setting all properties.</span>
+<span class="keyword">function</span> tend_tag_CreateFcn(hObject, eventdata, handles)
+<span class="comment">% hObject    handle to tend_tag (see GCBO)</span>
+<span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
+<span class="comment">% handles    empty - handles not created until after all CreateFcns called</span>
+
+<span class="comment">% Hint: edit controls usually have a white background on Windows.</span>
+<span class="comment">%       See ISPC and COMPUTER.</span>
+<span class="keyword">if</span> ispc &amp;&amp; isequal(get(hObject,<span class="string">'BackgroundColor'</span>), get(0,<span class="string">'defaultUicontrolBackgroundColor'</span>))
+    set(hObject,<span class="string">'BackgroundColor'</span>,<span class="string">'white'</span>);
+<span class="keyword">end</span>
+</pre><img vspace="5" hspace="5" src="aerosim_01.png" alt=""> <p class="footer"><br><a href="http://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2013a</a><br></p></div><!--
+##### SOURCE BEGIN #####
+function varargout = aerosim(varargin)
+% AEROSIM MATLAB code for aerosim.fig
+%      AEROSIM, by itself, creates a new AEROSIM or raises the existing
+%      singleton*.
+%
+%      H = AEROSIM returns the handle to a new AEROSIM or the handle to
+%      the existing singleton*.
+%
+%      AEROSIM('CALLBACK',hObject,eventData,handles,...) calls the local
+%      function named CALLBACK in AEROSIM.M with the given input arguments.
+%
+%      AEROSIM('Property','Value',...) creates a new AEROSIM or raises the
+%      existing singleton*.  Starting from the left, property value pairs are
+%      applied to the GUI before aerosim_OpeningFcn gets called.  An
+%      unrecognized property name or invalid value makes property application
+%      stop.  All inputs are passed to aerosim_OpeningFcn via varargin.
+%
+%      *See GUI Options on GUIDE's Tools menu.  Choose "GUI allows only one
+%      instance to run (singleton)".
+%
+% See also: GUIDE, GUIDATA, GUIHANDLES
+
+% Edit the above text to modify the response to help aerosim
+
+% Last Modified by GUIDE v2.5 07-Feb-2014 22:19:16
+
+% Begin initialization code - DO NOT EDIT
+gui_Singleton = 1;
+gui_State = struct('gui_Name',       mfilename, ...
+                   'gui_Singleton',  gui_Singleton, ...
+                   'gui_OpeningFcn', @aerosim_OpeningFcn, ...
+                   'gui_OutputFcn',  @aerosim_OutputFcn, ...
+                   'gui_LayoutFcn',  [] , ...
+                   'gui_Callback',   []);
+if nargin && ischar(varargin{1})
+    gui_State.gui_Callback = str2func(varargin{1});
+end
+
+if nargout
+    [varargout{1:nargout}] = gui_mainfcn(gui_State, varargin{:});
+else
+    gui_mainfcn(gui_State, varargin{:});
+end
+% End initialization code - DO NOT EDIT
+
+
+% REPLACE_WITH_DASH_DASH- Executes just before aerosim is made visible.
+function aerosim_OpeningFcn(hObject, eventdata, handles, varargin)
+% This function has no output args, see OutputFcn.
+% hObject    handle to figure
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    structure with handles and user data (see GUIDATA)
+% varargin   command line arguments to aerosim (see VARARGIN)
+
+% Choose default command line output for aerosim
+handles.output = hObject;
+
+% Update handles structure
+guidata(hObject, handles);
+
+% UIWAIT makes aerosim wait for user response (see UIRESUME)
+% uiwait(handles.figure1);
+
+% Set Trim, Plot, and Animate to on
+set(findobj('Tag','trim_tag'),'Value',1);
+set(findobj('Tag','plot_output'),'Value',1);
+set(findobj('Tag','animate_output'),'Value',1);
+
+% Set manual IC off
+set(findobj('Tag','trim_inp_tag'),'Enable','off');
+set(findobj('Tag','text3'),'Enable','off');
+set(findobj('Tag','el0_tag'),'Enable','off');
+set(findobj('Tag','ail0_tag'),'Enable','off');
+set(findobj('Tag','rud0_tag'),'Enable','off');
+set(findobj('Tag','dLEF0_tag'),'Enable','off');
+set(findobj('Tag','alpha0_tag'),'Enable','off');
+set(findobj('Tag','thrust0_tag'),'Enable','off');
+set(findobj('Tag','text5'),'Enable','off');
+set(findobj('Tag','text6'),'Enable','off');
+set(findobj('Tag','text7'),'Enable','off');
+set(findobj('Tag','text8'),'Enable','off');
+set(findobj('Tag','text9'),'Enable','off');
+set(findobj('Tag','text10'),'Enable','off');
+
+% Set initial velocity, altitude, trim input, and tend
+set(findobj('Tag','vel0_tag'),'String','500');
+set(findobj('Tag','alt0_tag'),'String','9144');
+set(findobj('Tag','trim_inp_tag'),'String','1');
+set(findobj('Tag','tend_tag'),'String','30');
+
+
+% REPLACE_WITH_DASH_DASH- Outputs from this function are returned to the command line.
+function varargout = aerosim_OutputFcn(hObject, eventdata, handles) 
+% varargout  cell array for returning output args (see VARARGOUT);
+% hObject    handle to figure
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    structure with handles and user data (see GUIDATA)
+
+% Get default command line output from handles structure
+varargout{1} = handles.output;
+
+
+% REPLACE_WITH_DASH_DASH- Executes on button press in start_sim.
+function start_sim_Callback(hObject, eventdata, handles)
+% hObject    handle to start_sim (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    structure with handles and user data (see GUIDATA)
+
+USETRIM = get(findobj('Tag','trim_tag'),'Value');
+ACTIVECONTROL = get(findobj('Tag','retrim_tag'),'Value');
+ANIMATE = get(findobj('Tag','animate_output'),'Value');
+PLOT = get(findobj('Tag','plot_output'),'Value');
+
+velocity = str2double(get(findobj('Tag','vel0_tag'),'String'));
+altitude = str2double(get(findobj('Tag','alt0_tag'),'String'));
+trim_inp = 0;
+tend = str2double(get(findobj('Tag','tend_tag'),'String'));
+
+if USETRIM
+    el0 = 0;    ail0 = 0;   rud0 = 0;   dLEF0 = 0;
+    alpha0 = 0;     thrust0 = 0;
+    TRIM_COND = get(findobj('Tag','trim_cond_tag'),'Value');
+    if TRIM_COND ~= 1
+        trim_inp = str2double(get(findobj('Tag','trim_inp_tag'),'String'))*pi/180;
+    end
+else
+    el0 = str2double(get(findobj('Tag','el0_tag'),'String'))*pi/180;
+    ail0 = str2double(get(findobj('Tag','ail0_tag'),'String'))*pi/180;
+    rud0 = str2double(get(findobj('Tag','rud0_tag'),'String'))*pi/180;
+    dLEF0 = str2double(get(findobj('Tag','dLEF0_tag'),'String'))*pi/180;
+    alpha0 = str2double(get(findobj('Tag','alpha0_tag'),'String'))*pi/180;
+    thrust0 = str2double(get(findobj('Tag','thrust0_tag'),'String'))*pi/180;
+    TRIM_COND = 1;
+end
+
+% Start simulation
+main(USETRIM,ACTIVECONTROL,ANIMATE,PLOT,el0,ail0,rud0,dLEF0,alpha0, ...
+    thrust0,velocity,altitude,TRIM_COND,trim_inp,tend)
+
+
+% REPLACE_WITH_DASH_DASH- Executes on button press in plot_output.
+function plot_output_Callback(hObject, eventdata, handles)
+% hObject    handle to plot_output (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    structure with handles and user data (see GUIDATA)
+
+% Hint: get(hObject,'Value') returns toggle state of plot_output
+
+
+% REPLACE_WITH_DASH_DASH- Executes on button press in animate_output.
+function animate_output_Callback(hObject, eventdata, handles)
+% hObject    handle to animate_output (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    structure with handles and user data (see GUIDATA)
+
+% Hint: get(hObject,'Value') returns toggle state of animate_output
+
+
+% REPLACE_WITH_DASH_DASH- Executes on button press in retrim_tag.
+function retrim_tag_Callback(hObject, eventdata, handles)
+% hObject    handle to retrim_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    structure with handles and user data (see GUIDATA)
+
+% Hint: get(hObject,'Value') returns toggle state of retrim_tag
+
+
+% REPLACE_WITH_DASH_DASH- Executes on button press in trim_tag.
+function trim_tag_Callback(hObject, eventdata, handles)
+% hObject    handle to trim_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    structure with handles and user data (see GUIDATA)
+
+% Hint: get(hObject,'Value') returns toggle state of trim_tag
+if ~get(hObject,'Value')
+    % Set trim options to off
+    set(findobj('Tag','trim_cond_tag'),'Enable','off');
+    set(findobj('Tag','text4'),'Enable','off');
+    set(findobj('Tag','trim_inp_tag'),'Enable','off');
+    set(findobj('Tag','text3'),'Enable','off');
+    set(findobj('Tag','retrim_tag'),'Enable','off');
+    
+    % Set manual IC on
+    set(findobj('Tag','el0_tag'),'Enable','on');
+    set(findobj('Tag','ail0_tag'),'Enable','on');
+    set(findobj('Tag','rud0_tag'),'Enable','on');
+    set(findobj('Tag','dLEF0_tag'),'Enable','on');
+    set(findobj('Tag','alpha0_tag'),'Enable','on');
+    set(findobj('Tag','thrust0_tag'),'Enable','on');
+    set(findobj('Tag','text5'),'Enable','on');
+    set(findobj('Tag','text6'),'Enable','on');
+    set(findobj('Tag','text7'),'Enable','on');
+    set(findobj('Tag','text8'),'Enable','on');
+    set(findobj('Tag','text9'),'Enable','on');
+    set(findobj('Tag','text10'),'Enable','on');
+else
+    % Set trim options to on
+    set(findobj('Tag','trim_cond_tag'),'Enable','on');
+    set(findobj('Tag','text4'),'Enable','on');
+    set(findobj('Tag','trim_inp_tag'),'Enable','on');
+    set(findobj('Tag','text3'),'Enable','on');
+    set(findobj('Tag','retrim_tag'),'Enable','on');
+    
+    % Set manual IC off
+    set(findobj('Tag','el0_tag'),'Enable','off');
+    set(findobj('Tag','ail0_tag'),'Enable','off');
+    set(findobj('Tag','rud0_tag'),'Enable','off');
+    set(findobj('Tag','dLEF0_tag'),'Enable','off');
+    set(findobj('Tag','alpha0_tag'),'Enable','off');
+    set(findobj('Tag','thrust0_tag'),'Enable','off');
+    set(findobj('Tag','text5'),'Enable','off');
+    set(findobj('Tag','text6'),'Enable','off');
+    set(findobj('Tag','text7'),'Enable','off');
+    set(findobj('Tag','text8'),'Enable','off');
+    set(findobj('Tag','text9'),'Enable','off');
+    set(findobj('Tag','text10'),'Enable','off');
+end
+
+
+% REPLACE_WITH_DASH_DASH- Executes on selection change in trim_cond_tag.
+function trim_cond_tag_Callback(hObject, eventdata, handles)
+% hObject    handle to trim_cond_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    structure with handles and user data (see GUIDATA)
+
+% Hints: contents = cellstr(get(hObject,'String')) returns trim_cond_tag contents as cell array
+%        contents{get(hObject,'Value')} returns selected item from trim_cond_tag
+trim_cond = get(hObject,'Value');
+if trim_cond == 1
+    set(findobj('Tag','trim_inp_tag'),'Enable','off');
+    set(findobj('Tag','text3'),'Enable','off');
+else
+    set(findobj('Tag','trim_inp_tag'),'Enable','on');
+    set(findobj('Tag','text3'),'Enable','on');
+end
+    
+
+% REPLACE_WITH_DASH_DASH- Executes during object creation, after setting all properties.
+function trim_cond_tag_CreateFcn(hObject, eventdata, handles)
+% hObject    handle to trim_cond_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    empty - handles not created until after all CreateFcns called
+
+% Hint: popupmenu controls usually have a white background on Windows.
+%       See ISPC and COMPUTER.
+if ispc && isequal(get(hObject,'BackgroundColor'), get(0,'defaultUicontrolBackgroundColor'))
+    set(hObject,'BackgroundColor','white');
+end
+
+
+
+function vel0_tag_Callback(hObject, eventdata, handles)
+% hObject    handle to vel0_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    structure with handles and user data (see GUIDATA)
+
+% Hints: get(hObject,'String') returns contents of vel0_tag as text
+%        str2double(get(hObject,'String')) returns contents of vel0_tag as a double
+
+
+% REPLACE_WITH_DASH_DASH- Executes during object creation, after setting all properties.
+function vel0_tag_CreateFcn(hObject, eventdata, handles)
+% hObject    handle to vel0_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    empty - handles not created until after all CreateFcns called
+
+% Hint: edit controls usually have a white background on Windows.
+%       See ISPC and COMPUTER.
+if ispc && isequal(get(hObject,'BackgroundColor'), get(0,'defaultUicontrolBackgroundColor'))
+    set(hObject,'BackgroundColor','white');
+end
+
+
+
+function alt0_tag_Callback(hObject, eventdata, handles)
+% hObject    handle to alt0_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    structure with handles and user data (see GUIDATA)
+
+% Hints: get(hObject,'String') returns contents of alt0_tag as text
+%        str2double(get(hObject,'String')) returns contents of alt0_tag as a double
+
+
+% REPLACE_WITH_DASH_DASH- Executes during object creation, after setting all properties.
+function alt0_tag_CreateFcn(hObject, eventdata, handles)
+% hObject    handle to alt0_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    empty - handles not created until after all CreateFcns called
+
+% Hint: edit controls usually have a white background on Windows.
+%       See ISPC and COMPUTER.
+if ispc && isequal(get(hObject,'BackgroundColor'), get(0,'defaultUicontrolBackgroundColor'))
+    set(hObject,'BackgroundColor','white');
+end
+
+
+
+function trim_inp_tag_Callback(hObject, eventdata, handles)
+% hObject    handle to trim_inp_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    structure with handles and user data (see GUIDATA)
+
+% Hints: get(hObject,'String') returns contents of trim_inp_tag as text
+%        str2double(get(hObject,'String')) returns contents of trim_inp_tag as a double
+
+
+% REPLACE_WITH_DASH_DASH- Executes during object creation, after setting all properties.
+function trim_inp_tag_CreateFcn(hObject, eventdata, handles)
+% hObject    handle to trim_inp_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    empty - handles not created until after all CreateFcns called
+
+% Hint: edit controls usually have a white background on Windows.
+%       See ISPC and COMPUTER.
+if ispc && isequal(get(hObject,'BackgroundColor'), get(0,'defaultUicontrolBackgroundColor'))
+    set(hObject,'BackgroundColor','white');
+end
+
+
+
+function el0_tag_Callback(hObject, eventdata, handles)
+% hObject    handle to el0_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    structure with handles and user data (see GUIDATA)
+
+% Hints: get(hObject,'String') returns contents of el0_tag as text
+%        str2double(get(hObject,'String')) returns contents of el0_tag as a double
+
+
+% REPLACE_WITH_DASH_DASH- Executes during object creation, after setting all properties.
+function el0_tag_CreateFcn(hObject, eventdata, handles)
+% hObject    handle to el0_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    empty - handles not created until after all CreateFcns called
+
+% Hint: edit controls usually have a white background on Windows.
+%       See ISPC and COMPUTER.
+if ispc && isequal(get(hObject,'BackgroundColor'), get(0,'defaultUicontrolBackgroundColor'))
+    set(hObject,'BackgroundColor','white');
+end
+
+
+
+function ail0_tag_Callback(hObject, eventdata, handles)
+% hObject    handle to ail0_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    structure with handles and user data (see GUIDATA)
+
+% Hints: get(hObject,'String') returns contents of ail0_tag as text
+%        str2double(get(hObject,'String')) returns contents of ail0_tag as a double
+
+
+% REPLACE_WITH_DASH_DASH- Executes during object creation, after setting all properties.
+function ail0_tag_CreateFcn(hObject, eventdata, handles)
+% hObject    handle to ail0_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    empty - handles not created until after all CreateFcns called
+
+% Hint: edit controls usually have a white background on Windows.
+%       See ISPC and COMPUTER.
+if ispc && isequal(get(hObject,'BackgroundColor'), get(0,'defaultUicontrolBackgroundColor'))
+    set(hObject,'BackgroundColor','white');
+end
+
+
+
+function rud0_tag_Callback(hObject, eventdata, handles)
+% hObject    handle to rud0_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    structure with handles and user data (see GUIDATA)
+
+% Hints: get(hObject,'String') returns contents of rud0_tag as text
+%        str2double(get(hObject,'String')) returns contents of rud0_tag as a double
+
+
+% REPLACE_WITH_DASH_DASH- Executes during object creation, after setting all properties.
+function rud0_tag_CreateFcn(hObject, eventdata, handles)
+% hObject    handle to rud0_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    empty - handles not created until after all CreateFcns called
+
+% Hint: edit controls usually have a white background on Windows.
+%       See ISPC and COMPUTER.
+if ispc && isequal(get(hObject,'BackgroundColor'), get(0,'defaultUicontrolBackgroundColor'))
+    set(hObject,'BackgroundColor','white');
+end
+
+
+
+function dLEF0_tag_Callback(hObject, eventdata, handles)
+% hObject    handle to dLEF0_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    structure with handles and user data (see GUIDATA)
+
+% Hints: get(hObject,'String') returns contents of dLEF0_tag as text
+%        str2double(get(hObject,'String')) returns contents of dLEF0_tag as a double
+
+
+% REPLACE_WITH_DASH_DASH- Executes during object creation, after setting all properties.
+function dLEF0_tag_CreateFcn(hObject, eventdata, handles)
+% hObject    handle to dLEF0_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    empty - handles not created until after all CreateFcns called
+
+% Hint: edit controls usually have a white background on Windows.
+%       See ISPC and COMPUTER.
+if ispc && isequal(get(hObject,'BackgroundColor'), get(0,'defaultUicontrolBackgroundColor'))
+    set(hObject,'BackgroundColor','white');
+end
+
+
+
+function alpha0_tag_Callback(hObject, eventdata, handles)
+% hObject    handle to alpha0_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    structure with handles and user data (see GUIDATA)
+
+% Hints: get(hObject,'String') returns contents of alpha0_tag as text
+%        str2double(get(hObject,'String')) returns contents of alpha0_tag as a double
+
+
+% REPLACE_WITH_DASH_DASH- Executes during object creation, after setting all properties.
+function alpha0_tag_CreateFcn(hObject, eventdata, handles)
+% hObject    handle to alpha0_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    empty - handles not created until after all CreateFcns called
+
+% Hint: edit controls usually have a white background on Windows.
+%       See ISPC and COMPUTER.
+if ispc && isequal(get(hObject,'BackgroundColor'), get(0,'defaultUicontrolBackgroundColor'))
+    set(hObject,'BackgroundColor','white');
+end
+
+
+
+function thrust0_tag_Callback(hObject, eventdata, handles)
+% hObject    handle to thrust0_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    structure with handles and user data (see GUIDATA)
+
+% Hints: get(hObject,'String') returns contents of thrust0_tag as text
+%        str2double(get(hObject,'String')) returns contents of thrust0_tag as a double
+
+
+% REPLACE_WITH_DASH_DASH- Executes during object creation, after setting all properties.
+function thrust0_tag_CreateFcn(hObject, eventdata, handles)
+% hObject    handle to thrust0_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    empty - handles not created until after all CreateFcns called
+
+% Hint: edit controls usually have a white background on Windows.
+%       See ISPC and COMPUTER.
+if ispc && isequal(get(hObject,'BackgroundColor'), get(0,'defaultUicontrolBackgroundColor'))
+    set(hObject,'BackgroundColor','white');
+end
+
+
+
+function tend_tag_Callback(hObject, eventdata, handles)
+% hObject    handle to tend_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    structure with handles and user data (see GUIDATA)
+
+% Hints: get(hObject,'String') returns contents of tend_tag as text
+%        str2double(get(hObject,'String')) returns contents of tend_tag as a double
+
+
+% REPLACE_WITH_DASH_DASH- Executes during object creation, after setting all properties.
+function tend_tag_CreateFcn(hObject, eventdata, handles)
+% hObject    handle to tend_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    empty - handles not created until after all CreateFcns called
+
+% Hint: edit controls usually have a white background on Windows.
+%       See ISPC and COMPUTER.
+if ispc && isequal(get(hObject,'BackgroundColor'), get(0,'defaultUicontrolBackgroundColor'))
+    set(hObject,'BackgroundColor','white');
+end
+
+##### SOURCE END #####
+--></body></html>

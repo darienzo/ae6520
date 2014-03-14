@@ -6,7 +6,7 @@
    <!--
 This HTML was auto-generated from MATLAB code.
 To make changes, update the MATLAB code and republish this document.
-      --><title>main</title><meta name="generator" content="MATLAB 8.1"><link rel="schema.DC" href="http://purl.org/dc/elements/1.1/"><meta name="DC.date" content="2014-01-20"><meta name="DC.source" content="main.m"><style type="text/css">
+      --><title>main</title><meta name="generator" content="MATLAB 8.1"><link rel="schema.DC" href="http://purl.org/dc/elements/1.1/"><meta name="DC.date" content="2014-03-14"><meta name="DC.source" content="main.m"><style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,sub,sup,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
 
 html { min-height:100%; margin-bottom:1px; }
@@ -65,34 +65,211 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 
 
 
-  </style></head><body><div class="content"><h2>Contents</h2><div><ul><li><a href="#1">Main function for Aircraft Simulator</a></li><li><a href="#2">State initial conditions</a></li><li><a href="#3">Control initial conditions</a></li></ul></div><h2>Main function for Aircraft Simulator<a name="1"></a></h2><p>This is the script to run the simulation</p><p>References:   [1] Stengel, Robert F., <a href="i&gt;Flight">Dynamics.&lt;/i</a> Princeton University       Press, Princeton, NJ, 2004.   [2] Sonneveldt, Lars. "Nonlinear F-16 Model Description," Faculty of       Aerospce Engineering, Delft University of Technology, 2006.   [3] Nguyen, L. T., Ogburn, M. E., Gilbert, W. P., Kibler, K. S., Brown,       P. W., and Deal, P., "Simulator Study of Stall/Post-Stall       Characteristics of a Fighter Airplane with Relaxed Longitudinal Static       Stability," NASA TP-1538, Dec. 1979.   [4] Aerodynamic data from [3] was typed in the input files from       <a href="http://www.aem.umn.edu/people/faculty/balas/darpa_sec/SEC.Software.html#F16Manual">http://www.aem.umn.edu/people/faculty/balas/darpa_sec/SEC.Software.html#F16Manual</a>   [5] Fox, M. C., and Forrest, D. K., "Supersonic Aerodynamic       Characteristics of an Advanced F-16 Derivative Aircraft Configuration,"       NASA TP-3355, Jun. 1993.</p><pre class="codeinput">close <span class="string">all</span>; clear <span class="string">all</span>; clc;
-</pre><h2>State initial conditions<a name="2"></a></h2><pre class="codeinput">x0(1) = 500;
+  </style></head><body><div class="content"><h2>Contents</h2><div><ul><li><a href="#1">Main function for Aircraft Simulator</a></li><li><a href="#3">State initial conditions</a></li><li><a href="#4">Control initial conditions - dh,da,dr,dsb,dlef,throttle</a></li><li><a href="#5">Linearize</a></li><li><a href="#6">Simulation</a></li><li><a href="#7">Plot</a></li><li><a href="#8">Animate</a></li></ul></div><h2>Main function for Aircraft Simulator<a name="1"></a></h2><pre class="codeinput"><span class="keyword">function</span> main(USETRIM,ACTIVECONTROL,ANIMATE,PLOT,el0,ail0,rud0,dLEF0, <span class="keyword">...</span>
+    alpha0,thrust0,vel0,alt0,TRIM_COND,trim_inp,tend)
+</pre><pre class="codeinput"><span class="comment">% This is the script to run the simulation</span>
+<span class="comment">%</span>
+<span class="comment">% References:</span>
+<span class="comment">%   [1] Stengel, Robert F., &lt;i&gt;Flight Dynamics.&lt;/i&gt; Princeton University</span>
+<span class="comment">%       Press, Princeton, NJ, 2004.</span>
+<span class="comment">%   [2] Sonneveldt, Lars. "Nonlinear F-16 Model Description," Faculty of</span>
+<span class="comment">%       Aerospce Engineering, Delft University of Technology, 2006.</span>
+<span class="comment">%   [3] Nguyen, L. T., Ogburn, M. E., Gilbert, W. P., Kibler, K. S., Brown,</span>
+<span class="comment">%       P. W., and Deal, P., "Simulator Study of Stall/Post-Stall</span>
+<span class="comment">%       Characteristics of a Fighter Airplane with Relaxed Longitudinal Static</span>
+<span class="comment">%       Stability," NASA TP-1538, Dec. 1979.</span>
+<span class="comment">%   [4] Aerodynamic data from [3] was typed in the input files from</span>
+<span class="comment">%       http://www.aem.umn.edu/people/faculty/balas/darpa_sec/SEC.Software.html#F16Manual</span>
+<span class="comment">%   [5] Fox, M. C., and Forrest, D. K., "Supersonic Aerodynamic</span>
+<span class="comment">%       Characteristics of an Advanced F-16 Derivative Aircraft Configuration,"</span>
+<span class="comment">%       NASA TP-3355, Jun. 1993.</span>
+
+close <span class="string">all</span>;
+<span class="comment">% clear all;</span>
+clc;
+
+<span class="keyword">global</span> u x V trim_hist opt_param last_reset RETRIM
+<span class="keyword">global</span> MAX_THRUST R_phi R_theta R_psi
+
+<span class="keyword">if</span> ACTIVECONTROL
+    RETRIM = true;
+<span class="keyword">else</span>
+    RETRIM = false;
+<span class="keyword">end</span>
+<span class="comment">% USETRIM = 1;</span>
+<span class="comment">% ACTIVECONTROL = 0;</span>
+<span class="comment">% ANIMATE = 1;</span>
+<span class="comment">% PLOT = 1;</span>
+<span class="comment">% Trim condition (1=straight and level, 2=const. roll, 3=const. pull-up,</span>
+<span class="comment">% 4=const. turn)</span>
+<span class="comment">% TRIM_COND = 4;</span>
+LINEAR = 1;
+
+MAX_THRUST = 106000;    <span class="comment">% N</span>
+
+<span class="comment">% Initial values now provided in input gui</span>
+<span class="comment">% thrust0 = 0.3192;</span>
+<span class="comment">% el0 = -1.1588       *pi/180;</span>
+<span class="comment">% ail0 = -0.10948     *pi/180;</span>
+<span class="comment">% rud0 = -0.055723     *pi/180;</span>
+<span class="comment">% alpha0 = -0.47373 *pi/180;</span>
+<span class="comment">% dLEF0 = 0           *pi/180;</span>
+<span class="comment">% vel0 = 499.99392;</span>
+
+<span class="comment">% Set rotation rates to optimize to (deg/s)</span>
+R_phi = 2;  R_theta = 10;   R_psi = 10;
+<span class="keyword">switch</span> TRIM_COND
+    <span class="keyword">case</span> 1
+        p = 0;  q = 0;  r = 0;
+    <span class="keyword">case</span> 2
+        p = trim_inp;  q = 0;  r = 0;
+        R_phi = 0;
+    <span class="keyword">case</span> 3
+        p = 0;  q = trim_inp;  r = 0;
+        R_theta = 0;
+    <span class="keyword">case</span> 4
+        p = 0;  q = 0;  r = trim_inp;
+        R_psi = 0;
+<span class="keyword">end</span>
+p = p*pi/180;   q = q*pi/180;   r = r*pi/180;
+</pre><pre class="codeoutput">Error using main (line 28)
+Not enough input arguments.
+</pre><h2>State initial conditions<a name="3"></a></h2><pre class="codeinput">x0(1) = vel0;
 x0(2) = 0;
-x0(3) = -15;
-x0(4) = 0;
-x0(5) = 0;
-x0(6) = 0;
+x0(3) = 0;
+x0(4) = p;
+x0(5) = q;
+x0(6) = r;
 x0(7) = 0;
 x0(8) = 0;
-x0(9) = -7000;
+x0(9) = alt0;
 x0(10) = 0;
-x0(11) = 0.2;
+x0(11) = alpha0;
 x0(12) = 0;
-</pre><h2>Control initial conditions<a name="3"></a></h2><pre class="codeinput">tstart = tic;
-tspan = [0:100];
-opts = odeset(<span class="string">'Events'</span>,@aircraft_crash);
-[t,x,te,xe] = ode45(@eom,tspan,x0,opts);
-plot(t,-x(:,9))
-xlim([0 100])
-grid <span class="string">on</span>
-toc(tstart)
-</pre><pre class="codeoutput">Aircraft crashed (altitude&lt;0) at time 58.8571
-Aircraft crashed (altitude&lt;0) at time 58.7182
-Aircraft crashed (altitude&lt;0) at time 58.7182
-Elapsed time is 33.670283 seconds.
-</pre><img vspace="5" hspace="5" src="main_01.png" alt=""> <p class="footer"><br><a href="http://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2013a</a><br></p></div><!--
+x0(13) = sqrt(x0(1)^2+x0(2)^2+x0(3)^2);     <span class="comment">%V</span>
+x0(14) = x0(11);                            <span class="comment">%alpha</span>
+x0(15) = asin(x0(2)/x0(13));                <span class="comment">%beta</span>
+
+x = x0;
+</pre><h2>Control initial conditions - dh,da,dr,dsb,dlef,throttle<a name="4"></a></h2><pre class="codeinput">u0(1) = el0;
+u0(2) = ail0;
+u0(3) = rud0;
+u0(4) = 0;
+u0(5) = dLEF0;
+u0(6) = thrust0;
+
+u = u0;
+
+<span class="keyword">if</span> USETRIM
+    trim_hist = [];
+    InitParam = [-0.0202;-0.0019;-9.7255e-4;0;0.3192;-0.0083];
+    [opt_param,J,ExitFlag,Output] = fminsearch(<span class="string">'trim'</span>,InitParam)
+    last_reset = 0;
+    u = [opt_param(1) opt_param(2) opt_param(3) u(4) opt_param(4) opt_param(5)];
+    x0 = [V*cos(opt_param(6)) x(2) V*sin(opt_param(6)) x(4) x(5) x(6) x(7) x(8) <span class="keyword">...</span>
+        x(9) x(10) opt_param(6) x(12) x(13) opt_param(6) x(15)];
+<span class="keyword">else</span>
+    x0 = [x(13)*cos(alpha0) x(2) x(13)*sin(alpha0) x(4) x(5) x(6) x(7) x(8) <span class="keyword">...</span>
+        x(9) x(10) alpha0 x(12) x(13) alpha0 x(15)];
+<span class="keyword">end</span>
+</pre><h2>Linearize<a name="5"></a></h2><pre class="codeinput">t0 = 0;
+<span class="keyword">if</span> LINEAR
+    thresh = 0.1*ones(21,1);
+    x_tot = [x';u'];
+    xdot_tot = linearize_model(t0,x_tot);
+    [dFdX,fac] = numjac(<span class="string">'linearize_model'</span>,t0,x_tot,xdot_tot,thresh,[],0);
+    A = dFdX(1:15,1:15)
+    B = dFdX(1:15,16:21)
+    C = eye(15);
+    D = zeros(15,6);
+    save (<span class="string">'SSmatrix'</span>,<span class="string">'A'</span>,<span class="string">'B'</span>,<span class="string">'C'</span>,<span class="string">'D'</span>)
+<span class="keyword">end</span>
+</pre><h2>Simulation<a name="6"></a></h2><pre class="codeinput">tstart = tic;
+<span class="comment">% tend = 200;                               % Provided in input gui</span>
+tspan = [t0:0.1:tend];
+opts = odeset(<span class="string">'Events'</span>,@ode_events);
+[t,x,te,xe] = ode15s(@eom,tspan,x0,opts);
+
+x(end-1:end,:)
+</pre><h2>Plot<a name="7"></a></h2><pre class="codeinput"><span class="keyword">if</span> PLOT
+    figure()
+    subplot(1,2,1), plot3(x(:,7),x(:,8),x(:,9)), grid <span class="string">on</span>
+        xlabel(<span class="string">'x'</span>)
+        ylabel(<span class="string">'y'</span>)
+        zlabel(<span class="string">'z'</span>)
+    subplot(1,2,2), plot(t,x(:,7)), grid <span class="string">on</span>
+        hold <span class="string">on</span>
+        plot(t,x(:,8),<span class="string">'r'</span>)
+        plot(t,x(:,9),<span class="string">'g'</span>)
+        xlim([0 tend])
+        legend(<span class="string">'north (m)'</span>,<span class="string">'east (m)'</span>,<span class="string">'altitude (m)'</span>)
+        hold <span class="string">off</span>
+
+    toc(tstart)
+
+    figure()
+    subplot(2,3,1), plot(t,x(:,7)), grid <span class="string">on</span>
+        xlabel(<span class="string">'time (s)'</span>)
+        ylabel(<span class="string">'x_i_n_e_r_t_i_a_l (north - m)'</span>)
+    subplot(2,3,2), plot(t,x(:,8)), grid <span class="string">on</span>
+        xlabel(<span class="string">'time (s)'</span>)
+        ylabel(<span class="string">'y_i_n_e_r_t_i_a_l (east - m)'</span>)
+    subplot(2,3,3), plot(t,x(:,9)), grid <span class="string">on</span>
+        xlabel(<span class="string">'time (s)'</span>)
+        ylabel(<span class="string">'z_i_n_e_r_t_i_a_l (altitude - m)'</span>)
+    subplot(2,3,4), plot(t,x(:,10)*180/pi), grid <span class="string">on</span>
+        xlabel(<span class="string">'time (s)'</span>)
+        ylabel(<span class="string">'phi (deg)'</span>)
+    subplot(2,3,5), plot(t,x(:,11)*180/pi), grid <span class="string">on</span>
+        xlabel(<span class="string">'time (s)'</span>)
+        ylabel(<span class="string">'theta (deg)'</span>)
+    subplot(2,3,6), plot(t,x(:,12)*180/pi), grid <span class="string">on</span>
+        xlabel(<span class="string">'time (s)'</span>)
+        ylabel(<span class="string">'psi (deg)'</span>)
+
+    figure()
+    Vt = sqrt(x(:,1).^2+x(:,2).^2+x(:,3));
+    subplot(2,3,1), plot(t,Vt), grid <span class="string">on</span>
+        xlabel(<span class="string">'time (s)'</span>)
+        ylabel(<span class="string">'velocity (m/s)'</span>)
+    subplot(2,3,2), plot(t,atan2(x(:,3),x(:,1))*180/pi), grid <span class="string">on</span>
+        xlabel(<span class="string">'time (s)'</span>)
+        ylabel(<span class="string">'angle of attack (deg)'</span>)
+    subplot(2,3,3), plot(t,asin(x(:,2)./Vt*180/pi)), grid <span class="string">on</span>
+        xlabel(<span class="string">'time (s)'</span>)
+        ylabel(<span class="string">'side slip (deg)'</span>)
+    subplot(2,3,4), plot(t,x(:,4)*180/pi), grid <span class="string">on</span>
+        xlabel(<span class="string">'time (s)'</span>)
+        ylabel(<span class="string">'roll rate (deg/s)'</span>)
+    subplot(2,3,5), plot(t,x(:,5)*180/pi), grid <span class="string">on</span>
+        xlabel(<span class="string">'time (s)'</span>)
+        ylabel(<span class="string">'pitch rate (deg/s)'</span>)
+    subplot(2,3,6), plot(t,x(:,6)*180/pi), grid <span class="string">on</span>
+        xlabel(<span class="string">'time (s)'</span>)
+        ylabel(<span class="string">'yaw rate (deg/s)'</span>)
+<span class="keyword">end</span>
+</pre><h2>Animate<a name="8"></a></h2><pre class="codeinput"><span class="keyword">if</span> ANIMATE
+    <span class="comment">% Check for Aerospace Toolbox</span>
+    <span class="keyword">if</span> cellfun(@(f) license(<span class="string">'test'</span>,f),{<span class="string">'Aerospace_Toolbox'</span>})
+        h = Aero.Animation;
+        h.FramesPerSecond = 10;
+        h.TimeScaling = 5;
+        idx = h.createBody(<span class="string">'falcon.ac'</span>,<span class="string">'Ac3d'</span>);
+        simdata = [t,x(:,7),x(:,8),x(:,9),x(:,10),x(:,11),x(:,12)];
+        h.Bodies{1}.TimeSeriesSource = simdata;
+        h.Camera.PositionFcn = @staticCameraPosition;
+        h.show();
+        h.play();
+    <span class="keyword">else</span>
+        warning(strcat(<span class="string">'Aerospace Toolbox license missing.  It is'</span>, <span class="keyword">...</span>
+            <span class="string">' required to view animation.'</span>));
+    <span class="keyword">end</span>
+<span class="keyword">end</span>
+</pre><p class="footer"><br><a href="http://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2013a</a><br></p></div><!--
 ##### SOURCE BEGIN #####
 %% Main function for Aircraft Simulator
+function main(USETRIM,ACTIVECONTROL,ANIMATE,PLOT,el0,ail0,rud0,dLEF0, ...
+    alpha0,thrust0,vel0,alt0,TRIM_COND,trim_inp,tend)
 % This is the script to run the simulation
 %
 % References:
@@ -110,31 +287,196 @@ Elapsed time is 33.670283 seconds.
 %       Characteristics of an Advanced F-16 Derivative Aircraft Configuration,"
 %       NASA TP-3355, Jun. 1993.
 
-close all; clear all; clc;
+close all;
+% clear all;
+clc;
+
+global u x V trim_hist opt_param last_reset RETRIM
+global MAX_THRUST R_phi R_theta R_psi
+
+if ACTIVECONTROL
+    RETRIM = true;
+else
+    RETRIM = false;
+end
+% USETRIM = 1;
+% ACTIVECONTROL = 0;
+% ANIMATE = 1;
+% PLOT = 1;
+% Trim condition (1=straight and level, 2=const. roll, 3=const. pull-up,
+% 4=const. turn)
+% TRIM_COND = 4;
+LINEAR = 1;
+
+MAX_THRUST = 106000;    % N
+
+% Initial values now provided in input gui
+% thrust0 = 0.3192;
+% el0 = -1.1588       *pi/180;
+% ail0 = -0.10948     *pi/180;
+% rud0 = -0.055723     *pi/180;
+% alpha0 = -0.47373 *pi/180;
+% dLEF0 = 0           *pi/180;
+% vel0 = 499.99392;
+
+% Set rotation rates to optimize to (deg/s)
+R_phi = 2;  R_theta = 10;   R_psi = 10;
+switch TRIM_COND
+    case 1
+        p = 0;  q = 0;  r = 0;
+    case 2
+        p = trim_inp;  q = 0;  r = 0;
+        R_phi = 0;
+    case 3
+        p = 0;  q = trim_inp;  r = 0;
+        R_theta = 0;
+    case 4
+        p = 0;  q = 0;  r = trim_inp;
+        R_psi = 0;
+end
+p = p*pi/180;   q = q*pi/180;   r = r*pi/180;
 
 %% State initial conditions
-x0(1) = 500;
+x0(1) = vel0;
 x0(2) = 0;
-x0(3) = -15;
-x0(4) = 0;
-x0(5) = 0;
-x0(6) = 0;
+x0(3) = 0;
+x0(4) = p;
+x0(5) = q;
+x0(6) = r;
 x0(7) = 0;
 x0(8) = 0;
-x0(9) = -7000;
+x0(9) = alt0;
 x0(10) = 0;
-x0(11) = 0.2;
+x0(11) = alpha0;
 x0(12) = 0;
+x0(13) = sqrt(x0(1)^2+x0(2)^2+x0(3)^2);     %V
+x0(14) = x0(11);                            %alpha
+x0(15) = asin(x0(2)/x0(13));                %beta
 
-%% Control initial conditions
+x = x0;
 
+%% Control initial conditions - dh,da,dr,dsb,dlef,throttle
+u0(1) = el0;
+u0(2) = ail0;
+u0(3) = rud0;
+u0(4) = 0;
+u0(5) = dLEF0;
+u0(6) = thrust0;
+
+u = u0;
+
+if USETRIM
+    trim_hist = [];
+    InitParam = [-0.0202;-0.0019;-9.7255e-4;0;0.3192;-0.0083];
+    [opt_param,J,ExitFlag,Output] = fminsearch('trim',InitParam)
+    last_reset = 0;
+    u = [opt_param(1) opt_param(2) opt_param(3) u(4) opt_param(4) opt_param(5)];
+    x0 = [V*cos(opt_param(6)) x(2) V*sin(opt_param(6)) x(4) x(5) x(6) x(7) x(8) ...
+        x(9) x(10) opt_param(6) x(12) x(13) opt_param(6) x(15)];
+else
+    x0 = [x(13)*cos(alpha0) x(2) x(13)*sin(alpha0) x(4) x(5) x(6) x(7) x(8) ...
+        x(9) x(10) alpha0 x(12) x(13) alpha0 x(15)];
+end
+
+%% Linearize
+t0 = 0;
+if LINEAR
+    thresh = 0.1*ones(21,1);
+    x_tot = [x';u'];
+    xdot_tot = linearize_model(t0,x_tot);
+    [dFdX,fac] = numjac('linearize_model',t0,x_tot,xdot_tot,thresh,[],0);
+    A = dFdX(1:15,1:15)
+    B = dFdX(1:15,16:21)
+    C = eye(15);
+    D = zeros(15,6);
+    save ('SSmatrix','A','B','C','D')
+end
+
+%% Simulation
 tstart = tic;
-tspan = [0:100];
-opts = odeset('Events',@aircraft_crash);
-[t,x,te,xe] = ode45(@eom,tspan,x0,opts);
-plot(t,-x(:,9))
-xlim([0 100])
-grid on
-toc(tstart)
+% tend = 200;                               % Provided in input gui
+tspan = [t0:0.1:tend];
+opts = odeset('Events',@ode_events);
+[t,x,te,xe] = ode15s(@eom,tspan,x0,opts);
+
+x(end-1:end,:)
+
+%% Plot
+if PLOT
+    figure()
+    subplot(1,2,1), plot3(x(:,7),x(:,8),x(:,9)), grid on
+        xlabel('x')
+        ylabel('y')
+        zlabel('z')
+    subplot(1,2,2), plot(t,x(:,7)), grid on
+        hold on
+        plot(t,x(:,8),'r')
+        plot(t,x(:,9),'g')
+        xlim([0 tend])
+        legend('north (m)','east (m)','altitude (m)')
+        hold off
+
+    toc(tstart)
+
+    figure()
+    subplot(2,3,1), plot(t,x(:,7)), grid on
+        xlabel('time (s)')
+        ylabel('x_i_n_e_r_t_i_a_l (north - m)')
+    subplot(2,3,2), plot(t,x(:,8)), grid on
+        xlabel('time (s)')
+        ylabel('y_i_n_e_r_t_i_a_l (east - m)')
+    subplot(2,3,3), plot(t,x(:,9)), grid on
+        xlabel('time (s)')
+        ylabel('z_i_n_e_r_t_i_a_l (altitude - m)')
+    subplot(2,3,4), plot(t,x(:,10)*180/pi), grid on
+        xlabel('time (s)')
+        ylabel('phi (deg)')
+    subplot(2,3,5), plot(t,x(:,11)*180/pi), grid on
+        xlabel('time (s)')
+        ylabel('theta (deg)')
+    subplot(2,3,6), plot(t,x(:,12)*180/pi), grid on
+        xlabel('time (s)')
+        ylabel('psi (deg)')
+
+    figure()
+    Vt = sqrt(x(:,1).^2+x(:,2).^2+x(:,3));
+    subplot(2,3,1), plot(t,Vt), grid on
+        xlabel('time (s)')
+        ylabel('velocity (m/s)')
+    subplot(2,3,2), plot(t,atan2(x(:,3),x(:,1))*180/pi), grid on
+        xlabel('time (s)')
+        ylabel('angle of attack (deg)')
+    subplot(2,3,3), plot(t,asin(x(:,2)./Vt*180/pi)), grid on
+        xlabel('time (s)')
+        ylabel('side slip (deg)')
+    subplot(2,3,4), plot(t,x(:,4)*180/pi), grid on
+        xlabel('time (s)')
+        ylabel('roll rate (deg/s)')
+    subplot(2,3,5), plot(t,x(:,5)*180/pi), grid on
+        xlabel('time (s)')
+        ylabel('pitch rate (deg/s)')
+    subplot(2,3,6), plot(t,x(:,6)*180/pi), grid on
+        xlabel('time (s)')
+        ylabel('yaw rate (deg/s)')
+end
+
+%% Animate
+if ANIMATE
+    % Check for Aerospace Toolbox
+    if cellfun(@(f) license('test',f),{'Aerospace_Toolbox'})
+        h = Aero.Animation;
+        h.FramesPerSecond = 10;
+        h.TimeScaling = 5;
+        idx = h.createBody('falcon.ac','Ac3d');
+        simdata = [t,x(:,7),x(:,8),x(:,9),x(:,10),x(:,11),x(:,12)];
+        h.Bodies{1}.TimeSeriesSource = simdata;
+        h.Camera.PositionFcn = @staticCameraPosition;
+        h.show();
+        h.play();
+    else
+        warning(strcat('Aerospace Toolbox license missing.  It is', ...
+            ' required to view animation.'));
+    end
+end
 ##### SOURCE END #####
 --></body></html>

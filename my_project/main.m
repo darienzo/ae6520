@@ -41,6 +41,7 @@ LINEAR = 1;
 
 MAX_THRUST = 106000;    % N
 
+% Initial values now provided in input gui
 % thrust0 = 0.3192;
 % el0 = -1.1588       *pi/180;
 % ail0 = -0.10948     *pi/180;
@@ -49,7 +50,7 @@ MAX_THRUST = 106000;    % N
 % dLEF0 = 0           *pi/180;
 % vel0 = 499.99392;
 
-% Set rotation rates (deg/s)
+% Set rotation rates to optimize to (deg/s)
 R_phi = 2;  R_theta = 10;   R_psi = 10;
 switch TRIM_COND
     case 1
@@ -124,7 +125,7 @@ end
 
 %% Simulation
 tstart = tic;
-% tend = 200;
+% tend = 200;                               % Provided in input gui
 tspan = [t0:0.1:tend];
 opts = odeset('Events',@ode_events);
 [t,x,te,xe] = ode15s(@eom,tspan,x0,opts);
@@ -188,20 +189,6 @@ if PLOT
     subplot(2,3,6), plot(t,x(:,6)*180/pi), grid on
         xlabel('time (s)')
         ylabel('yaw rate (deg/s)')
-
-    % figure()
-    % subplot(2,2,1), plot(t,u(:,6)*MAX_THRUST*0.2248,'-'), grid on
-    %     xlabel('thrust (lb)')
-    %     ylabel('time (s)')
-    % subplot(2,2,2), plot(t,u(:,1)*180/pi,'-'), grid on
-    %     xlabel('dEl (deg)')
-    %     ylabel('time (s)')
-    % subplot(2,2,3), plot(t,u(:,2)*180/pi,'-'), grid on
-    %     xlabel('dAil (deg)')
-    %     ylabel('time (s)')
-    % subplot(2,2,4), plot(t,u(:,3)*180/pi,'-'), grid on
-    %     xlabel('dRud (deg)')
-    %     ylabel('time (s)')
 end
 
 %% Animate
