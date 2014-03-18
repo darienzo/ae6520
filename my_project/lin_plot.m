@@ -1,0 +1,70 @@
+%% Plot function for Linear Aircraft Simulator
+function lin_plot(input_signal, states)
+% This is the script to plot the output from the linear simulation
+
+close all;
+
+% Plot disturbance input values
+figure()
+plot(input_signal);
+grid on
+title('Input Signal')
+xlabel('time (s)')
+ylabel('input')
+
+% Plot state data
+figure()
+title('Position relative to initial location')
+subplot(1,2,1), plot3(states.Data(:,7),states.Data(:,8),states.Data(:,9))
+grid on
+xlabel('x')
+ylabel('y')
+zlabel('z')
+subplot(1,2,2), plot(states.Time,states.Data(:,7)), grid on
+hold on
+plot(states.Time,states.Data(:,8),'r')
+plot(states.Time,states.Data(:,9),'g')
+legend('north (m)','east (m)','altitude (m)')
+hold off
+
+figure()
+subplot(2,3,1), plot(states.Time,states.Data(:,7)), grid on
+xlabel('time (s)')
+ylabel('x_i_n_e_r_t_i_a_l (north - m)')
+subplot(2,3,2), plot(states.Time,states.Data(:,8)), grid on
+xlabel('time (s)')
+ylabel('y_i_n_e_r_t_i_a_l (east - m)')
+subplot(2,3,3), plot(states.Time,states.Data(:,9)), grid on
+xlabel('time (s)')
+ylabel('z_i_n_e_r_t_i_a_l (altitude - m)')
+subplot(2,3,4), plot(states.Time,states.Data(:,10)*180/pi), grid on
+xlabel('time (s)')
+ylabel('phi (deg)')
+subplot(2,3,5), plot(states.Time,states.Data(:,11)*180/pi), grid on
+xlabel('time (s)')
+ylabel('theta (deg)')
+subplot(2,3,6), plot(states.Time,states.Data(:,12)*180/pi), grid on
+xlabel('time (s)')
+ylabel('psi (deg)')
+
+figure()
+Vt = sqrt(states.Data(:,1).^2+states.Data(:,2).^2+states.Data(:,3));
+subplot(2,3,1), plot(states.Time,Vt), grid on
+xlabel('time (s)')
+ylabel('velocity (m/s)')
+subplot(2,3,2), plot(states.Time,atan2(states.Data(:,3),states.Data(:,1))*180/pi)
+grid on
+xlabel('time (s)')
+ylabel('angle of attack (deg)')
+subplot(2,3,3), plot(states.Time,asin(states.Data(:,2)./Vt*180/pi)), grid on
+xlabel('time (s)')
+ylabel('side slip (deg)')
+subplot(2,3,4), plot(states.Time,states.Data(:,4)*180/pi), grid on
+xlabel('time (s)')
+ylabel('roll rate (deg/s)')
+subplot(2,3,5), plot(states.Time,states.Data(:,5)*180/pi), grid on
+xlabel('time (s)')
+ylabel('pitch rate (deg/s)')
+subplot(2,3,6), plot(states.Time,states.Data(:,6)*180/pi), grid on
+xlabel('time (s)')
+ylabel('yaw rate (deg/s)')
