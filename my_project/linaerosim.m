@@ -22,7 +22,7 @@ function varargout = linaerosim(varargin)
 
 % Edit the above text to modify the response to help linaerosim
 
-% Last Modified by GUIDE v2.5 17-Mar-2014 21:04:51
+% Last Modified by GUIDE v2.5 18-Mar-2014 19:27:12
 
 % Begin initialization code - DO NOT EDIT
 gui_Singleton = 1;
@@ -86,6 +86,8 @@ if ispc && isequal(get(hObject,'BackgroundColor'), get(0,'defaultUicontrolBackgr
     set(hObject,'BackgroundColor','white');
 end
 
+axes1 = findobj('Tag','axes_tag');
+    
 inp_type = get(hObject,'Value');
 if inp_type == 1
     % Set step options to on
@@ -95,6 +97,9 @@ if inp_type == 1
     set(findobj('Tag','text3'),'Enable','on');
     set(findobj('Tag','fin_val_tag'),'Enable','on');
     set(findobj('Tag','text4'),'Enable','on');
+    
+    % Print image
+    imshow('input_images/step.png','parent',axes1); axis(axes1,'off');
     
     % Set other options to off
     set(findobj('Tag','sw_time_tag'),'Enable','off');
@@ -123,6 +128,9 @@ elseif inp_type == 2
     set(findobj('Tag','fin_val_tag'),'Enable','on');
     set(findobj('Tag','text4'),'Enable','on');
     
+    % Print image
+    imshow('input_images/pulse.png','parent',axes1); axis(axes1,'off');
+    
     % Set other options to off
     set(findobj('Tag','sw_time_tag'),'Enable','off');
     set(findobj('Tag','text7'),'Enable','off');
@@ -148,6 +156,9 @@ elseif inp_type == 3
     set(findobj('Tag','min_val_tag'),'Enable','on');
     set(findobj('Tag','text8'),'Enable','on');
     
+    % Print image
+    imshow('input_images/doublet.png','parent',axes1); axis(axes1,'off');
+    
     % Set other options to off
     set(findobj('Tag','freq_tag'),'Enable','off');
     set(findobj('Tag','text9'),'Enable','off');
@@ -160,6 +171,9 @@ else
     set(findobj('Tag','text9'),'Enable','on');
     set(findobj('Tag','amp_tag'),'Enable','on');
     set(findobj('Tag','text10'),'Enable','on');
+    
+    % Print image
+    imshow('input_images/sine.png','parent',axes1); axis(axes1,'off');
     
     % Set other options to off
     set(findobj('Tag','start_time_tag'),'Enable','off');
@@ -211,59 +225,24 @@ set(findobj('Tag','text9'),'Enable','off');
 set(findobj('Tag','amp_tag'),'Enable','off');
 set(findobj('Tag','text10'),'Enable','off');
 
+set(gca,'NextPlot','add');
+axes1 = findobj('Tag','axes_tag');
+imshow('input_images/step.png','parent',axes1);
+
 
 % --- Executes on button press in start_sim.
 function start_sim_Callback(hObject, eventdata, handles)
 % hObject    handle to start_sim (see GCBO)
 % eventdata  reserved - to be defined in a future version of MATLAB
 % handles    structure with handles and user data (see GUIDATA)
-clear all;  clc;
-load('SSmatrix.mat')
-st = str2double(get(findobj('Tag','start_time_tag'),'String'));
-sw = str2double(get(findobj('Tag','sw_time_tag'),'String'));
-ft = str2double(get(findobj('Tag','end_time_tag'),'String'));
-iv = str2double(get(findobj('Tag','init_val_tag'),'String'));
-fv = str2double(get(findobj('Tag','fin_val_tag'),'String'));
-mv = str2double(get(findobj('Tag','min_val_tag'),'String'));
-fr = str2double(get(findobj('Tag','freq_tag'),'String'));
-am = str2double(get(findobj('Tag','amp_tag'),'String'));
+tend = str2double(get(findobj('Tag','tend_tag'),'String'));
+assignin('base','tend',tend);
 
-ip = get(findobj('Tag','input_type_tag'),'Value')
-cs = get(findobj('Tag','cntr_surf_tag'),'Value')
-
-sg = 0;     pg = 0;     dg = 0;     sig = 0;
-if ip == 1
-    sg = 1;
-elseif ip == 2
-    pg = 1;
-elseif ip == 3
-    dg = 1;
-else
-    sig = 1;
-end
-
-el = 0;     ail = 0;    rud = 0;    thr = 0;
-if cs == 1
-    el = 1;
-elseif cs == 2
-    ail = 1;
-elseif cs == 3
-    rud = 1;
-else
-    thr = 1;
-end
-
-assignin('base','start_time',st);   assignin('base','sw_time',sw);
-assignin('base','end_time',ft);     assignin('base','init_val',iv);
-assignin('base','fin_val',fv);      assignin('base','min_val',mv);
-assignin('base','freq',fr);         assignin('base','amp',am);
-
-assignin('base','step_gain',sg);    assignin('base','pulse_gain',pg);
-assignin('base','doub_gain',dg);    assignin('base','sin_gain',sig);
-assignin('base','el_gain',el);      assignin('base','ail_gain',ail);
-assignin('base','rud_gain',rud);    assignin('base','throt_gain',thr);
-
-sim('linear_F16')
+[t,x,y] = sim('linear_F16', [0,tend]);
+is = timeseries(y(:,16:18)*180/pi,t);
+st = timeseries(y(:,1:15),t);
+assignin('base','input_signal',is);
+assignin('base','states',st);
 
 
 function start_time_tag_Callback(hObject, eventdata, handles)
@@ -469,6 +448,60 @@ if ispc && isequal(get(hObject,'BackgroundColor'), get(0,'defaultUicontrolBackgr
 end
 
 
+% --- Executes on button press in set_var_tag.
+function set_var_tag_Callback(hObject, eventdata, handles)
+% hObject    handle to set_var_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    structure with handles and user data (see GUIDATA)
+evalin('base','clear all;  clc')
+evalin('base','load(''SSmatrix.mat'')')
+st = str2double(get(findobj('Tag','start_time_tag'),'String'));
+sw = str2double(get(findobj('Tag','sw_time_tag'),'String'));
+ft = str2double(get(findobj('Tag','end_time_tag'),'String'));
+iv = str2double(get(findobj('Tag','init_val_tag'),'String'));
+fv = str2double(get(findobj('Tag','fin_val_tag'),'String'));
+mv = str2double(get(findobj('Tag','min_val_tag'),'String'));
+fr = str2double(get(findobj('Tag','freq_tag'),'String'));
+am = str2double(get(findobj('Tag','amp_tag'),'String'));
+
+ip = get(findobj('Tag','input_type_tag'),'Value')
+cs = get(findobj('Tag','cntr_surf_tag'),'Value')
+
+conv = pi/180;
+
+sg = 0;     pg = 0;     dg = 0;     sig = 0;
+if ip == 1
+    sg = 1;
+elseif ip == 2
+    pg = 1;
+elseif ip == 3
+    dg = 1;
+else
+    sig = 1;
+end
+
+el = 0;     ail = 0;    rud = 0;    thr = 0;
+if cs == 1
+    el = 1*conv;
+elseif cs == 2
+    ail = 1*conv;
+elseif cs == 3
+    rud = 1*conv;
+else
+    thr = 1*conv;
+end
+
+assignin('base','start_time',st);   assignin('base','sw_time',sw);
+assignin('base','end_time',ft);     assignin('base','init_val',iv);
+assignin('base','fin_val',fv);      assignin('base','min_val',mv);
+assignin('base','freq',fr);         assignin('base','amp',am);
+
+assignin('base','step_gain',sg);    assignin('base','pulse_gain',pg);
+assignin('base','doub_gain',dg);    assignin('base','sin_gain',sig);
+assignin('base','el_gain',el);      assignin('base','ail_gain',ail);
+assignin('base','rud_gain',rud);    assignin('base','throt_gain',thr);
+
+
 % --- Executes on button press in plot_tag.
 function plot_tag_Callback(hObject, eventdata, handles)
 % hObject    handle to plot_tag (see GCBO)
@@ -476,7 +509,28 @@ function plot_tag_Callback(hObject, eventdata, handles)
 % handles    structure with handles and user data (see GUIDATA)
 e = evalin('base','who');
 if ~ismember('input_signal',e) || ~ismember('states',e)
-    error('Linear data does not exist. Run simulation to acquire data.');
+    error('Linear data does not exist. Try running the simulation again to acquire data.');
 else
     lin_plot(evalin('base','input_signal'),evalin('base','states'));
+end
+
+function tend_tag_Callback(hObject, eventdata, handles)
+% hObject    handle to tend_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    structure with handles and user data (see GUIDATA)
+
+% Hints: get(hObject,'String') returns contents of tend_tag as text
+%        str2double(get(hObject,'String')) returns contents of tend_tag as a double
+
+
+% --- Executes during object creation, after setting all properties.
+function tend_tag_CreateFcn(hObject, eventdata, handles)
+% hObject    handle to tend_tag (see GCBO)
+% eventdata  reserved - to be defined in a future version of MATLAB
+% handles    empty - handles not created until after all CreateFcns called
+
+% Hint: edit controls usually have a white background on Windows.
+%       See ISPC and COMPUTER.
+if ispc && isequal(get(hObject,'BackgroundColor'), get(0,'defaultUicontrolBackgroundColor'))
+    set(hObject,'BackgroundColor','white');
 end
