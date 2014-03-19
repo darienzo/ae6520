@@ -1,9 +1,0 @@
-model notes:
-
--	d_lef is based on atmospheric conditions, remove from trim function and look at how nasa did it
--	can most likely assume coefficients are okay, look more into equations and force values over time to compare
--	implement gui for easy use and viewing, organize main.m better
--	look into simulink 3d model pack for animation
--	add more comments! build html documentation files
-
--	why does both velocity and altitude increase during 180 sec run? also, alpha decreases at the same time.... --> sign error in definition for alpha (remember, z is positive downward...)
