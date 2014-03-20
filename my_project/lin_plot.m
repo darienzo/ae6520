@@ -1,15 +1,19 @@
 %% Plot function for Linear Aircraft Simulator
-function lin_plot(input_signal, states)
+function lin_plot(states, input_signal, deflection)
 % This is the script to plot the output from the linear simulation
 
 close all;
 
 % Plot disturbance input values
 figure()
+hold on
 plot(input_signal,'LineWidth',2);
+plot(deflection,'-.','LineWidth',2);
+hold off
 grid on
-title('input signal (deg)')
-legend('elevator','aileron','rudder')
+title('input signal and control surfaces (deg)')
+legend('elevator input','aileron input','rudder input', ...
+    'elevator deflection','aileron deflection','rudder deflection')
 xlabel('time (s)')
 ylabel('input')
 

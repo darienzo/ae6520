@@ -239,8 +239,10 @@ tend = str2double(get(findobj('Tag','tend_tag'),'String'));
 assignin('base','tend',tend);
 
 [t,x,y] = sim('linear_F16', [0,tend]);
+cntr = timeseries(y(:,19:21)*180/pi,t);
 is = timeseries(y(:,16:18)*180/pi,t);
 st = timeseries(y(:,1:15),t);
+assignin('base','deflection',cntr);
 assignin('base','input_signal',is);
 assignin('base','states',st);
 msgbox('Simulation Complete')
@@ -465,8 +467,8 @@ mv = str2double(get(findobj('Tag','min_val_tag'),'String'));
 fr = str2double(get(findobj('Tag','freq_tag'),'String'));
 am = str2double(get(findobj('Tag','amp_tag'),'String'));
 
-ip = get(findobj('Tag','input_type_tag'),'Value')
-cs = get(findobj('Tag','cntr_surf_tag'),'Value')
+ip = get(findobj('Tag','input_type_tag'),'Value');
+cs = get(findobj('Tag','cntr_surf_tag'),'Value');
 
 conv = pi/180;
 
@@ -512,7 +514,8 @@ e = evalin('base','who');
 if ~ismember('input_signal',e) || ~ismember('states',e)
     error('Linear data does not exist. Try running the simulation again to acquire data.');
 else
-    lin_plot(evalin('base','input_signal'),evalin('base','states'));
+    lin_plot(evalin('base','states'),evalin('base','input_signal'), ...
+        evalin('base','deflection'));
 end
 
 function tend_tag_Callback(hObject, eventdata, handles)
