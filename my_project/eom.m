@@ -45,8 +45,8 @@ Iyz = 0.0;          % product moment of inertia, kg*m^2
 b = 9.144;          % reference wing span, m
 S = 27.87;          % reference wing area, m^2
 cbar = 3.45;        % mean aerodynamic chord, m
-xcg = 0.3;     % c.g. location, fraction of cbar
-xcgref = 0.35;   % reference c.g. location, fraction of cbar
+xcg = 0.3;          % c.g. location, fraction of cbar
+xcgref = 0.35;      % reference c.g. location, fraction of cbar
 hE = 216.9;         % engine angular momentum, kg*m^2/s
 
 thrust = u(6)*MAX_THRUST;

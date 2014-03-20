@@ -105,7 +105,6 @@ function start_sim_Callback(hObject, eventdata, handles)
 % hObject    handle to start_sim (see GCBO)
 % eventdata  reserved - to be defined in a future version of MATLAB
 % handles    structure with handles and user data (see GUIDATA)
-
 USETRIM = get(findobj('Tag','trim_tag'),'Value');
 ACTIVECONTROL = get(findobj('Tag','retrim_tag'),'Value');
 ANIMATE = get(findobj('Tag','animate_output'),'Value');
@@ -129,7 +128,7 @@ else
     rud0 = str2double(get(findobj('Tag','rud0_tag'),'String'))*pi/180;
     dLEF0 = str2double(get(findobj('Tag','dLEF0_tag'),'String'))*pi/180;
     alpha0 = str2double(get(findobj('Tag','alpha0_tag'),'String'))*pi/180;
-    thrust0 = str2double(get(findobj('Tag','thrust0_tag'),'String'))*pi/180;
+    thrust0 = str2double(get(findobj('Tag','thrust0_tag'),'String'))/100;
     TRIM_COND = 1;
 end
 

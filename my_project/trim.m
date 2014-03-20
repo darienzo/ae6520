@@ -31,8 +31,8 @@ elseif opt_param(3)<-30*pi/180
 end
 if opt_param(4)>25*pi/180
     opt_param(4) = 25*pi/180;
-elseif opt_param(4)<-25*pi/180
-    opt_param(4) = -25*pi/180;
+elseif opt_param(4)<0
+    opt_param(4) = 0;
 end
 if opt_param(5)>1.0
     opt_param(5) = 1.0;

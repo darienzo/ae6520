@@ -18,6 +18,7 @@ function main(USETRIM,ACTIVECONTROL,ANIMATE,PLOT,el0,ail0,rud0,dLEF0, ...
 %       Characteristics of an Advanced F-16 Derivative Aircraft Configuration,"
 %       NASA TP-3355, Jun. 1993.
 
+% set(findall(0,'type','figure'), 'HandleVisibility', 'off');
 close all;
 % clear all;
 clc;
@@ -66,7 +67,6 @@ switch TRIM_COND
         p = 0;  q = 0;  r = trim_inp;
         R_psi = 0;
 end
-p = p*pi/180;   q = q*pi/180;   r = r*pi/180;
 
 %% State initial conditions
 x0(1) = vel0;
@@ -98,12 +98,12 @@ u0(6) = thrust0;
 u = u0;
 
 if USETRIM
-    trim_hist = [];
     InitParam = [-0.0202;-0.0019;-9.7255e-4;0;0.3192;-0.0083];
+    trim_hist = [];
     [opt_param,J,ExitFlag,Output] = fminsearch('trim',InitParam);
     last_reset = 0;
     u = [opt_param(1) opt_param(2) opt_param(3) u(4) opt_param(4) opt_param(5)];
-    [[u(1:4)]'*180/pi;u(5)]
+    opt_param
     x0 = [V*cos(opt_param(6)) x(2) V*sin(opt_param(6)) x(4) x(5) x(6) x(7) x(8) ...
         x(9) x(10) opt_param(6) x(12) x(13) opt_param(6) x(15)];
 else
@@ -136,6 +136,23 @@ toc(tstart)
 
 %% Plot
 if PLOT
+    if USETRIM
+        figure()
+        hold on
+        plot(trim_hist(1,:),'LineWidth',2)
+        plot(trim_hist(2,:),'r','LineWidth',2)
+        plot(trim_hist(3,:),'g','LineWidth',2)
+        plot(trim_hist(4,:),'m','LineWidth',2)
+        plot(trim_hist(5,:),'c','LineWidth',2)
+        plot(trim_hist(6,:),'k','LineWidth',2)
+        plot(trim_hist(7,:),'b.','LineWidth',2)
+        hold off
+        grid on
+        title('Trim History')
+        xlabel('iteration number')
+        ylabel('trim value/cost')
+        legend('elevator','ailerons','rudder','LEF','throttle','pitch angle','cost')
+    end
     figure()
     subplot(1,2,1), plot3(x(:,7),x(:,8),x(:,9),'LineWidth',2)
         grid on
@@ -215,3 +232,9 @@ if ANIMATE
             ' required to view animation.'));
     end
 end
+
+%% Save data to base workspace
+assignin('base','t',t);
+assignin('base','x',x);
+assignin('base','trim_hist',trim_hist);
+assignin('base','opt_param',opt_param);

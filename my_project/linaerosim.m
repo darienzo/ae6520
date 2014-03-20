@@ -243,6 +243,7 @@ is = timeseries(y(:,16:18)*180/pi,t);
 st = timeseries(y(:,1:15),t);
 assignin('base','input_signal',is);
 assignin('base','states',st);
+msgbox('Simulation Complete')
 
 
 function start_time_tag_Callback(hObject, eventdata, handles)
