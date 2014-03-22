@@ -8,11 +8,11 @@ close all;
 figure()
 hold on
 plot(input_signal,'LineWidth',2);
-plot(deflection,'-.','LineWidth',2);
+plot(deflection*180/pi,'-.','LineWidth',2);
 hold off
 grid on
 title('input signal and control surfaces (deg)')
-legend('elevator input','aileron input','rudder input', ...
+legend('elevator command input','aileron command input','rudder command input', ...
     'elevator deflection','aileron deflection','rudder deflection')
 xlabel('time (s)')
 ylabel('input')
@@ -76,3 +76,14 @@ ylabel('pitch rate (deg/s)')
 subplot(2,3,6), plot(states.Time,states.Data(:,6)*180/pi,'LineWidth',2), grid on
 xlabel('time (s)')
 ylabel('yaw rate (deg/s)')
+
+figure()
+hold on
+plot(states.Time,states.Data(:,5)*180/pi,'LineWidth',2)
+plot(states.Time,states.Data(:,4)*180/pi,'g','LineWidth',2)
+plot(states.Time,states.Data(:,2),'r','LineWidth',2)
+hold off
+grid on
+xlabel('time (s)')
+ylabel('response (deg/s or m/s)')
+legend('pitch rate','roll rate','side velocity')

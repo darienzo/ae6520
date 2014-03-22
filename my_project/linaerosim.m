@@ -491,7 +491,7 @@ elseif cs == 2
 elseif cs == 3
     rud = 1*conv;
 else
-    thr = 1*conv;
+    thr = 1;
 end
 
 assignin('base','start_time',st);   assignin('base','sw_time',sw);
