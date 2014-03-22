@@ -6,7 +6,7 @@
    <!--
 This HTML was auto-generated from MATLAB code.
 To make changes, update the MATLAB code and republish this document.
-      --><title>Aircraft equations of motion</title><meta name="generator" content="MATLAB 8.1"><link rel="schema.DC" href="http://purl.org/dc/elements/1.1/"><meta name="DC.date" content="2014-01-14"><meta name="DC.source" content="eom.m"><style type="text/css">
+      --><title>Aircraft equations of motion</title><meta name="generator" content="MATLAB 8.1"><link rel="schema.DC" href="http://purl.org/dc/elements/1.1/"><meta name="DC.date" content="2014-03-21"><meta name="DC.source" content="eom.m"><style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,sub,sup,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
 
 html { min-height:100%; margin-bottom:1px; }
@@ -66,44 +66,73 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 
 
   </style></head><body><div class="content"><h1>Aircraft equations of motion</h1><p>Determine derivative of state variables based on aircraft flight dynamics</p><pre class="codeinput"><span class="keyword">function</span> x_dot = eom(t,x)
-</pre><p>Based on Robert Stengel's Flight Dynamics slides: <a href="http://www.princeton.edu/~stengel/MAE331Lecture10.pdf">http://www.princeton.edu/~stengel/MAE331Lecture10.pdf</a></p><p>State vector x:   body-axis:   x(1) = x   x(2) = y   x(3) = z   x(4) = u (x-velocity)   x(5) = v (y-velocity)   x(6) = w (z-velocity)   x(7) = psi (yaw)   x(8) = theta (pitch)   x(9) = phi (roll)   x(10) = p (yaw-rate)   x(11) = q (pitch-rate)   x(12) = r (roll-rate)</p><pre class="codeinput">g = 9.8;
-m = 4536;
-Ixx = 1;    Ixy = 1;    Ixz = 1;
-Iyy = 1;    Iyz = 1;    Izz = 1;
+</pre><p>Based on Robert Stengel's [1] Flight Dynamics slides: <a href="http://www.princeton.edu/~stengel/MAE331Lecture10.pdf">http://www.princeton.edu/~stengel/MAE331Lecture10.pdf</a></p><p>Input:   Time t   State vector x:       x(1) = u       x(2) = v       x(3) = w       x(4) = p (roll-rate)       x(5) = q (pitch-rate)       x(6) = r (yaw-rate)       x(7) = xi (x in inertial frame)       x(8) = yi (y in inertial frame)       x(9) = zi (z in inertial frame)       x(10) = phi (roll)       x(11) = theta (pitch)       x(12) = psi (yaw)       x(13) = V (total velocity)       x(14) = alpha (angle of attack)       x(15) = beta (angle of sideslip)</p><p>Output:  Time derivative of state vector x</p><p>Calls:  atmos.m  dcm.m</p><pre class="codeinput"><span class="keyword">global</span> u OptParam g m Ixx Iyy Izz Ixy Ixz Iyz b S cbar xcg xcgref hE MAX_THRUST
 
-CL = 1.00;
-CD = 0.05;
+g = 9.8;            <span class="comment">% gravitational acceleration, m/s^2</span>
+m = 9295.44;        <span class="comment">% mass, kg</span>
+Ixx = 12874.8;      <span class="comment">% roll moment of inertia, kg*m^2</span>
+Iyy = 75673.6;      <span class="comment">% pitch moment of inertia, kg*m^2</span>
+Izz = 85552.1;      <span class="comment">% yaw moment of inertia, kg*m^2</span>
+Ixz = 1331.4;       <span class="comment">% product moment of inertia, kg*m^2</span>
+Ixy = 0.0;          <span class="comment">% product moment of inertia, kg*m^2</span>
+Iyz = 0.0;          <span class="comment">% product moment of inertia, kg*m^2</span>
+b = 9.144;          <span class="comment">% reference wing span, m</span>
+S = 27.87;          <span class="comment">% reference wing area, m^2</span>
+cbar = 3.45;        <span class="comment">% mean aerodynamic chord, m</span>
+xcg = 0.3;          <span class="comment">% c.g. location, fraction of cbar</span>
+xcgref = 0.35;      <span class="comment">% reference c.g. location, fraction of cbar</span>
+hE = 216.9;         <span class="comment">% engine angular momentum, kg*m^2/s</span>
 
-wind = [0;0;0];
-</pre><p>Find forces acting on aircraft</p><pre class="codeinput">Va = [x(4);x(5);x(6)] + wind;
-V = norm(Va);
-alpha = atan(Va(3)/Va(1));
-beta = asin(Va(2)/V);
-</pre><pre class="codeoutput">Error using eom (line 36)
-Not enough input arguments.
-</pre><p>Determine the time derivatives of the state variables</p><pre class="codeinput">x_d = (cos(x(8))*cos(x(9)))*x(4) + (-cos(x(7))*sin(x(9)) + <span class="keyword">...</span>
-    sin(x(7))*sin(x(8))*cos(x(9)))*x(5) + (sin(x(7))*sin(x(9)) + <span class="keyword">...</span>
-    cos(x(7))*sin(x(8))*cos(x(9)))*x(6);
-y_d = (cos(x(8))*sin(x(9)))*x(4) + (cos(x(7))*cos(x(9)) + <span class="keyword">...</span>
-    sin(x(7))*sin(x(8))*sin(x(9)))*x(5) + (-sin(x(7))*cos(x(9)) + <span class="keyword">...</span>
-    cos(x(7))*sin(x(8))*sin(x(9)))*x(6);
-z_d = -sin(x(8))*x(4) + (sin(x(7))*cos(x(8)))*x(5) + <span class="keyword">...</span>
-    (cos(x(7))*cos(x(8)))*x(6);
+thrust = u(6)*MAX_THRUST;
+</pre><pre class="codeoutput">Index exceeds matrix dimensions.
 
-u_d = X/m - g*sin(x(8)) + x(12)*x(5) - x(11)*x(6);
-v_d = Y/m + g*sin(x(7))*cos(x(8)) - x(12)*x(4) + x(10)*x(6);
-w_d = Z/m + g*cos(x(7))*cos(x(8)) + x(11)*x(4) - x(10)*x(5);
+Error in eom (line 52)
+thrust = u(6)*MAX_THRUST;
+</pre><p>Get atmospheric data</p><pre class="codeinput">[rho,pres,temp,a] = atmos(x(9));
+</pre><p>Find forces acting on aircraft Va = [x(1);x(2);x(3)] + wind; V = sqrt(Va(1).^2+Va(2).^2+Va(3).^2); alpha = atan2(Va(3),Va(1)); beta = asin(Va(2)/V);</p><pre class="codeinput">V = x(13);
+alpha = x(14);
+beta = x(15);
+<span class="keyword">if</span> isnan(beta)
+    beta = 0;
+<span class="keyword">end</span>
+mach = V/a;
+qbar = 0.5*rho*V^2;
+qbarS = qbar*S;
 
-psi_d = x(10) + (x(11)*sin(x(7)) + x(12)*cos(x(7)))*tan(x(8));
-theta_d = x(11)*cos(x(7)) - x(12)*sin(x(7));
-phi_d = (x(11)*sin(x(7)) + x(12)*cos(x(7)))*sec(x(8));
+[Cx,Cy,Cz,Cl,Cm,Cn] = aerodata(alpha*180/pi,beta*180/pi,u(1)*180/pi, <span class="keyword">...</span>
+    u(2)*180/pi,u(3)*180/pi,u(4)*180/pi,u(5)*180/pi,x(4),x(5),x(6),V);
 
-p_d = (Izz*L + Ixz*N - (Ixz*(Iyy - Ixx - Izz)*x(10) + (Ixz^2 + <span class="keyword">...</span>
-    Izz*(Izz - Iyy))*x(12))*x(11))/(Ixx*Izz - Ixz^2);
-q_d = (M - (Ixx - Izz)*x(10)*x(12) - Ixz*(x(10)^2 - x(12)^2))/Iyy;
-r_d = (Ixz*L + Ixx*n - (Ixz*(Iyy - Ixx - Izz)*x(12) + (Ixz^2 + <span class="keyword">...</span>
-    Ixx*(Ixx - Iyy))*x(10))*x(11))/(Ixx*Izz - Ixz^2);
-</pre><p>Build state derivative vector</p><pre class="codeinput">x_dot = [x_d y_d z_d u_d v_d w_d psi_d theta_d phi_d p_d q_d r_d];
+X = (Cx*qbarS + thrust)/m;
+Y = Cy*qbarS/m;
+Z = Cz*qbarS/m;
+L =	Cl*qbarS*b;
+M =	Cm*qbarS*cbar;
+N =	Cn*qbarS*b;
+</pre><p>Determine the time derivatives of the state variables Based on equations 3.6-19 to 3.6-39 from Stengel</p><pre class="codeinput">u_d = X - g*sin(x(11)) + x(6)*x(2) - x(5)*x(3);
+v_d = Y + g*sin(x(10))*cos(x(11)) - x(6)*x(1) + x(4)*x(3);
+w_d = Z + g*cos(x(10))*cos(x(11)) + x(5)*x(1) - x(4)*x(2);
+
+p_d = (Izz*L + Ixz*N - (Izz*(Izz - Iyy) + Ixz*Ixz)*x(5)*x(6) + <span class="keyword">...</span>
+    Ixz*(Ixx-Iyy+Izz)*x(4)*x(5))/(Ixx*Izz - Ixz*Ixz);
+q_d = (M + (Izz-Ixx)*x(4)*x(6) - Ixz*(x(4)*x(4)-x(6)*x(6)))/Iyy;
+r_d = (Ixx*N + Ixz*L + (Ixx*(Ixx-Iyy)+Ixz*Ixz)*x(4)*x(5) - <span class="keyword">...</span>
+    Ixz*(Ixx-Iyy+Izz)*x(5)*x(6))/(Ixx*Izz - Ixz*Ixz);
+
+HIB = dcm(x(10),x(11),x(12));
+y = HIB * [x(1);x(2);x(3)];
+x_d = y(1);
+y_d = y(2);
+z_d = y(3);
+
+phi_d = x(4) + (x(5)*sin(x(10)) + x(6)*cos(x(10)))*tan(x(11));
+theta_d = x(5)*cos(x(10)) - x(6)*sin(x(10));
+psi_d = (x(5)*sin(x(10)) + x(6)*cos(x(10)))*cos(x(11));
+
+V_d = (x(1)*u_d + x(2)*v_d + x(3)*w_d)/x(13);
+alpha_d = (x(1)*w_d - x(3)*u_d)/(x(1)*x(1) + x(3)*x(3));
+beta_d = (v_d*x(13) - x(2)*V_d)/(x(13)*x(13)*cos(x(15)));
+</pre><p>Build state derivative vector</p><pre class="codeinput">x_dot = [u_d; v_d; w_d; p_d; q_d; r_d; x_d; y_d; z_d; phi_d; theta_d; psi_d;
+    V_d; alpha_d; beta_d];
 </pre><p class="footer"><br><a href="http://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2013a</a><br></p></div><!--
 ##### SOURCE BEGIN #####
 %% Aircraft equations of motion
@@ -111,68 +140,114 @@ r_d = (Ixz*L + Ixx*n - (Ixz*(Iyy - Ixx - Izz)*x(12) + (Ixz^2 + <span class="keyw
 % dynamics
 function x_dot = eom(t,x)
 %%
-% Based on Robert Stengel's Flight Dynamics slides:
+% Based on Robert Stengel's [1] Flight Dynamics slides:
 % http://www.princeton.edu/~stengel/MAE331Lecture10.pdf
 %
-% State vector x:
-%   body-axis:
-%   x(1) = x
-%   x(2) = y
-%   x(3) = z
-%   x(4) = u (x-velocity)
-%   x(5) = v (y-velocity)
-%   x(6) = w (z-velocity)
-%   x(7) = psi (yaw)
-%   x(8) = theta (pitch)
-%   x(9) = phi (roll)
-%   x(10) = p (yaw-rate)
-%   x(11) = q (pitch-rate)
-%   x(12) = r (roll-rate)
+% Input:
+%   Time t
+%   State vector x:
+%       x(1) = u
+%       x(2) = v
+%       x(3) = w
+%       x(4) = p (roll-rate)
+%       x(5) = q (pitch-rate)
+%       x(6) = r (yaw-rate)
+%       x(7) = xi (x in inertial frame)
+%       x(8) = yi (y in inertial frame)
+%       x(9) = zi (z in inertial frame)
+%       x(10) = phi (roll)
+%       x(11) = theta (pitch)
+%       x(12) = psi (yaw)
+%       x(13) = V (total velocity)
+%       x(14) = alpha (angle of attack)
+%       x(15) = beta (angle of sideslip)
+%
+% Output:
+%  Time derivative of state vector x
+%
+% Calls:
+%  atmos.m
+%  dcm.m
 
-g = 9.8;
-m = 4536;
-Ixx = 1;    Ixy = 1;    Ixz = 1;
-Iyy = 1;    Iyz = 1;    Izz = 1;
+global u OptParam g m Ixx Iyy Izz Ixy Ixz Iyz b S cbar xcg xcgref hE MAX_THRUST
 
-CL = 1.00;
-CD = 0.05;
+g = 9.8;            % gravitational acceleration, m/s^2
+m = 9295.44;        % mass, kg
+Ixx = 12874.8;      % roll moment of inertia, kg*m^2
+Iyy = 75673.6;      % pitch moment of inertia, kg*m^2
+Izz = 85552.1;      % yaw moment of inertia, kg*m^2
+Ixz = 1331.4;       % product moment of inertia, kg*m^2
+Ixy = 0.0;          % product moment of inertia, kg*m^2
+Iyz = 0.0;          % product moment of inertia, kg*m^2
+b = 9.144;          % reference wing span, m
+S = 27.87;          % reference wing area, m^2
+cbar = 3.45;        % mean aerodynamic chord, m
+xcg = 0.3;          % c.g. location, fraction of cbar
+xcgref = 0.35;      % reference c.g. location, fraction of cbar
+hE = 216.9;         % engine angular momentum, kg*m^2/s
 
-wind = [0;0;0];
+thrust = u(6)*MAX_THRUST;
+
+%%
+% Get atmospheric data
+[rho,pres,temp,a] = atmos(x(9));
 
 %%
 % Find forces acting on aircraft
-Va = [x(4);x(5);x(6)] + wind;
-V = norm(Va);
-alpha = atan(Va(3)/Va(1));
-beta = asin(Va(2)/V);
+% Va = [x(1);x(2);x(3)] + wind;
+% V = sqrt(Va(1).^2+Va(2).^2+Va(3).^2);
+% alpha = atan2(Va(3),Va(1));
+% beta = asin(Va(2)/V);
+V = x(13);
+alpha = x(14);
+beta = x(15);
+if isnan(beta)
+    beta = 0;
+end
+mach = V/a;
+qbar = 0.5*rho*V^2;
+qbarS = qbar*S;
+
+[Cx,Cy,Cz,Cl,Cm,Cn] = aerodata(alpha*180/pi,beta*180/pi,u(1)*180/pi, ...
+    u(2)*180/pi,u(3)*180/pi,u(4)*180/pi,u(5)*180/pi,x(4),x(5),x(6),V);
+
+X = (Cx*qbarS + thrust)/m;
+Y = Cy*qbarS/m;
+Z = Cz*qbarS/m;
+L =	Cl*qbarS*b;
+M =	Cm*qbarS*cbar;
+N =	Cn*qbarS*b;
 
 %%
 % Determine the time derivatives of the state variables
-x_d = (cos(x(8))*cos(x(9)))*x(4) + (-cos(x(7))*sin(x(9)) + ...
-    sin(x(7))*sin(x(8))*cos(x(9)))*x(5) + (sin(x(7))*sin(x(9)) + ...
-    cos(x(7))*sin(x(8))*cos(x(9)))*x(6);
-y_d = (cos(x(8))*sin(x(9)))*x(4) + (cos(x(7))*cos(x(9)) + ...
-    sin(x(7))*sin(x(8))*sin(x(9)))*x(5) + (-sin(x(7))*cos(x(9)) + ...
-    cos(x(7))*sin(x(8))*sin(x(9)))*x(6);
-z_d = -sin(x(8))*x(4) + (sin(x(7))*cos(x(8)))*x(5) + ...
-    (cos(x(7))*cos(x(8)))*x(6);
+% Based on equations 3.6-19 to 3.6-39 from Stengel
+u_d = X - g*sin(x(11)) + x(6)*x(2) - x(5)*x(3);
+v_d = Y + g*sin(x(10))*cos(x(11)) - x(6)*x(1) + x(4)*x(3);
+w_d = Z + g*cos(x(10))*cos(x(11)) + x(5)*x(1) - x(4)*x(2);
 
-u_d = X/m - g*sin(x(8)) + x(12)*x(5) - x(11)*x(6);
-v_d = Y/m + g*sin(x(7))*cos(x(8)) - x(12)*x(4) + x(10)*x(6);
-w_d = Z/m + g*cos(x(7))*cos(x(8)) + x(11)*x(4) - x(10)*x(5);
+p_d = (Izz*L + Ixz*N - (Izz*(Izz - Iyy) + Ixz*Ixz)*x(5)*x(6) + ...
+    Ixz*(Ixx-Iyy+Izz)*x(4)*x(5))/(Ixx*Izz - Ixz*Ixz);
+q_d = (M + (Izz-Ixx)*x(4)*x(6) - Ixz*(x(4)*x(4)-x(6)*x(6)))/Iyy;
+r_d = (Ixx*N + Ixz*L + (Ixx*(Ixx-Iyy)+Ixz*Ixz)*x(4)*x(5) - ...
+    Ixz*(Ixx-Iyy+Izz)*x(5)*x(6))/(Ixx*Izz - Ixz*Ixz);
 
-psi_d = x(10) + (x(11)*sin(x(7)) + x(12)*cos(x(7)))*tan(x(8));
-theta_d = x(11)*cos(x(7)) - x(12)*sin(x(7));
-phi_d = (x(11)*sin(x(7)) + x(12)*cos(x(7)))*sec(x(8));
+HIB = dcm(x(10),x(11),x(12));
+y = HIB * [x(1);x(2);x(3)];
+x_d = y(1);
+y_d = y(2);
+z_d = y(3);
 
-p_d = (Izz*L + Ixz*N - (Ixz*(Iyy - Ixx - Izz)*x(10) + (Ixz^2 + ...
-    Izz*(Izz - Iyy))*x(12))*x(11))/(Ixx*Izz - Ixz^2);
-q_d = (M - (Ixx - Izz)*x(10)*x(12) - Ixz*(x(10)^2 - x(12)^2))/Iyy;
-r_d = (Ixz*L + Ixx*n - (Ixz*(Iyy - Ixx - Izz)*x(12) + (Ixz^2 + ...
-    Ixx*(Ixx - Iyy))*x(10))*x(11))/(Ixx*Izz - Ixz^2);
+phi_d = x(4) + (x(5)*sin(x(10)) + x(6)*cos(x(10)))*tan(x(11));
+theta_d = x(5)*cos(x(10)) - x(6)*sin(x(10));
+psi_d = (x(5)*sin(x(10)) + x(6)*cos(x(10)))*cos(x(11));
+
+V_d = (x(1)*u_d + x(2)*v_d + x(3)*w_d)/x(13);
+alpha_d = (x(1)*w_d - x(3)*u_d)/(x(1)*x(1) + x(3)*x(3));
+beta_d = (v_d*x(13) - x(2)*V_d)/(x(13)*x(13)*cos(x(15)));
 
 %%
 % Build state derivative vector
-x_dot = [x_d y_d z_d u_d v_d w_d psi_d theta_d phi_d p_d q_d r_d];
+x_dot = [u_d; v_d; w_d; p_d; q_d; r_d; x_d; y_d; z_d; phi_d; theta_d; psi_d;
+    V_d; alpha_d; beta_d];
 ##### SOURCE END #####
 --></body></html>

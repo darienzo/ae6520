@@ -6,7 +6,7 @@
    <!--
 This HTML was auto-generated from MATLAB code.
 To make changes, update the MATLAB code and republish this document.
-      --><title>aerosim</title><meta name="generator" content="MATLAB 8.1"><link rel="schema.DC" href="http://purl.org/dc/elements/1.1/"><meta name="DC.date" content="2014-03-13"><meta name="DC.source" content="aerosim.m"><style type="text/css">
+      --><title>Controller for Nonlinear Uncontrolled Model input GUI</title><meta name="generator" content="MATLAB 8.1"><link rel="schema.DC" href="http://purl.org/dc/elements/1.1/"><meta name="DC.date" content="2014-03-21"><meta name="DC.source" content="aerosim.m"><style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,sub,sup,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
 
 html { min-height:100%; margin-bottom:1px; }
@@ -65,7 +65,7 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 
 
 
-  </style></head><body><div class="content"><pre class="codeinput"><span class="keyword">function</span> varargout = aerosim(varargin)
+  </style></head><body><div class="content"><h1>Controller for Nonlinear Uncontrolled Model input GUI</h1><pre class="codeinput"><span class="keyword">function</span> varargout = aerosim(varargin)
 <span class="comment">% AEROSIM MATLAB code for aerosim.fig</span>
 <span class="comment">%      AEROSIM, by itself, creates a new AEROSIM or raises the existing</span>
 <span class="comment">%      singleton*.</span>
@@ -172,7 +172,6 @@ varargout{1} = handles.output;
 <span class="comment">% hObject    handle to start_sim (see GCBO)</span>
 <span class="comment">% eventdata  reserved - to be defined in a future version of MATLAB</span>
 <span class="comment">% handles    structure with handles and user data (see GUIDATA)</span>
-
 USETRIM = get(findobj(<span class="string">'Tag'</span>,<span class="string">'trim_tag'</span>),<span class="string">'Value'</span>);
 ACTIVECONTROL = get(findobj(<span class="string">'Tag'</span>,<span class="string">'retrim_tag'</span>),<span class="string">'Value'</span>);
 ANIMATE = get(findobj(<span class="string">'Tag'</span>,<span class="string">'animate_output'</span>),<span class="string">'Value'</span>);
@@ -196,7 +195,7 @@ tend = str2double(get(findobj(<span class="string">'Tag'</span>,<span class="str
     rud0 = str2double(get(findobj(<span class="string">'Tag'</span>,<span class="string">'rud0_tag'</span>),<span class="string">'String'</span>))*pi/180;
     dLEF0 = str2double(get(findobj(<span class="string">'Tag'</span>,<span class="string">'dLEF0_tag'</span>),<span class="string">'String'</span>))*pi/180;
     alpha0 = str2double(get(findobj(<span class="string">'Tag'</span>,<span class="string">'alpha0_tag'</span>),<span class="string">'String'</span>))*pi/180;
-    thrust0 = str2double(get(findobj(<span class="string">'Tag'</span>,<span class="string">'thrust0_tag'</span>),<span class="string">'String'</span>))*pi/180;
+    thrust0 = str2double(get(findobj(<span class="string">'Tag'</span>,<span class="string">'thrust0_tag'</span>),<span class="string">'String'</span>))/100;
     TRIM_COND = 1;
 <span class="keyword">end</span>
 
@@ -545,6 +544,7 @@ trim_cond = get(hObject,<span class="string">'Value'</span>);
 <span class="keyword">end</span>
 </pre><img vspace="5" hspace="5" src="aerosim_01.png" alt=""> <p class="footer"><br><a href="http://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2013a</a><br></p></div><!--
 ##### SOURCE BEGIN #####
+%% Controller for Nonlinear Uncontrolled Model input GUI
 function varargout = aerosim(varargin)
 % AEROSIM MATLAB code for aerosim.fig
 %      AEROSIM, by itself, creates a new AEROSIM or raises the existing
@@ -652,7 +652,6 @@ function start_sim_Callback(hObject, eventdata, handles)
 % hObject    handle to start_sim (see GCBO)
 % eventdata  reserved - to be defined in a future version of MATLAB
 % handles    structure with handles and user data (see GUIDATA)
-
 USETRIM = get(findobj('Tag','trim_tag'),'Value');
 ACTIVECONTROL = get(findobj('Tag','retrim_tag'),'Value');
 ANIMATE = get(findobj('Tag','animate_output'),'Value');
@@ -676,7 +675,7 @@ else
     rud0 = str2double(get(findobj('Tag','rud0_tag'),'String'))*pi/180;
     dLEF0 = str2double(get(findobj('Tag','dLEF0_tag'),'String'))*pi/180;
     alpha0 = str2double(get(findobj('Tag','alpha0_tag'),'String'))*pi/180;
-    thrust0 = str2double(get(findobj('Tag','thrust0_tag'),'String'))*pi/180;
+    thrust0 = str2double(get(findobj('Tag','thrust0_tag'),'String'))/100;
     TRIM_COND = 1;
 end
 

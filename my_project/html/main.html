@@ -6,7 +6,7 @@
    <!--
 This HTML was auto-generated from MATLAB code.
 To make changes, update the MATLAB code and republish this document.
-      --><title>main</title><meta name="generator" content="MATLAB 8.1"><link rel="schema.DC" href="http://purl.org/dc/elements/1.1/"><meta name="DC.date" content="2014-03-14"><meta name="DC.source" content="main.m"><style type="text/css">
+      --><title>main</title><meta name="generator" content="MATLAB 8.1"><link rel="schema.DC" href="http://purl.org/dc/elements/1.1/"><meta name="DC.date" content="2014-03-21"><meta name="DC.source" content="main.m"><style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,sub,sup,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
 
 html { min-height:100%; margin-bottom:1px; }
@@ -65,7 +65,7 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 
 
 
-  </style></head><body><div class="content"><h2>Contents</h2><div><ul><li><a href="#1">Main function for Aircraft Simulator</a></li><li><a href="#3">State initial conditions</a></li><li><a href="#4">Control initial conditions - dh,da,dr,dsb,dlef,throttle</a></li><li><a href="#5">Linearize</a></li><li><a href="#6">Simulation</a></li><li><a href="#7">Plot</a></li><li><a href="#8">Animate</a></li></ul></div><h2>Main function for Aircraft Simulator<a name="1"></a></h2><pre class="codeinput"><span class="keyword">function</span> main(USETRIM,ACTIVECONTROL,ANIMATE,PLOT,el0,ail0,rud0,dLEF0, <span class="keyword">...</span>
+  </style></head><body><div class="content"><h2>Contents</h2><div><ul><li><a href="#1">Main function for Aircraft Simulator</a></li><li><a href="#3">State initial conditions</a></li><li><a href="#4">Control initial conditions - dh,da,dr,dsb,dlef,throttle</a></li><li><a href="#5">Linearize</a></li><li><a href="#6">Simulation</a></li><li><a href="#7">Plot</a></li><li><a href="#8">Animate</a></li><li><a href="#9">Save data to base workspace</a></li></ul></div><h2>Main function for Aircraft Simulator<a name="1"></a></h2><pre class="codeinput"><span class="keyword">function</span> main(USETRIM,ACTIVECONTROL,ANIMATE,PLOT,el0,ail0,rud0,dLEF0, <span class="keyword">...</span>
     alpha0,thrust0,vel0,alt0,TRIM_COND,trim_inp,tend)
 </pre><pre class="codeinput"><span class="comment">% This is the script to run the simulation</span>
 <span class="comment">%</span>
@@ -84,6 +84,7 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 <span class="comment">%       Characteristics of an Advanced F-16 Derivative Aircraft Configuration,"</span>
 <span class="comment">%       NASA TP-3355, Jun. 1993.</span>
 
+<span class="comment">% set(findall(0,'type','figure'), 'HandleVisibility', 'off');</span>
 close <span class="string">all</span>;
 <span class="comment">% clear all;</span>
 clc;
@@ -103,7 +104,7 @@ clc;
 <span class="comment">% Trim condition (1=straight and level, 2=const. roll, 3=const. pull-up,</span>
 <span class="comment">% 4=const. turn)</span>
 <span class="comment">% TRIM_COND = 4;</span>
-LINEAR = 1;
+LINEAR = 0;
 
 MAX_THRUST = 106000;    <span class="comment">% N</span>
 
@@ -121,6 +122,7 @@ R_phi = 2;  R_theta = 10;   R_psi = 10;
 <span class="keyword">switch</span> TRIM_COND
     <span class="keyword">case</span> 1
         p = 0;  q = 0;  r = 0;
+        LINEAR = 1;
     <span class="keyword">case</span> 2
         p = trim_inp;  q = 0;  r = 0;
         R_phi = 0;
@@ -131,9 +133,6 @@ R_phi = 2;  R_theta = 10;   R_psi = 10;
         p = 0;  q = 0;  r = trim_inp;
         R_psi = 0;
 <span class="keyword">end</span>
-p = p*pi/180;   q = q*pi/180;   r = r*pi/180;
-</pre><pre class="codeoutput">Error using main (line 28)
-Not enough input arguments.
 </pre><h2>State initial conditions<a name="3"></a></h2><pre class="codeinput">x0(1) = vel0;
 x0(2) = 0;
 x0(3) = 0;
@@ -161,25 +160,36 @@ u0(6) = thrust0;
 u = u0;
 
 <span class="keyword">if</span> USETRIM
-    trim_hist = [];
     InitParam = [-0.0202;-0.0019;-9.7255e-4;0;0.3192;-0.0083];
-    [opt_param,J,ExitFlag,Output] = fminsearch(<span class="string">'trim'</span>,InitParam)
+    trim_hist = [];
+    [opt_param,J,ExitFlag,Output] = fminsearch(<span class="string">'trim'</span>,InitParam);
     last_reset = 0;
     u = [opt_param(1) opt_param(2) opt_param(3) u(4) opt_param(4) opt_param(5)];
+    opt_param
     x0 = [V*cos(opt_param(6)) x(2) V*sin(opt_param(6)) x(4) x(5) x(6) x(7) x(8) <span class="keyword">...</span>
         x(9) x(10) opt_param(6) x(12) x(13) opt_param(6) x(15)];
 <span class="keyword">else</span>
     x0 = [x(13)*cos(alpha0) x(2) x(13)*sin(alpha0) x(4) x(5) x(6) x(7) x(8) <span class="keyword">...</span>
         x(9) x(10) alpha0 x(12) x(13) alpha0 x(15)];
 <span class="keyword">end</span>
+</pre><pre class="codeoutput">
+opt_param =
+
+   -0.0202
+   -0.0017
+   -0.0010
+   -0.0001
+    0.3193
+   -0.0087
+
 </pre><h2>Linearize<a name="5"></a></h2><pre class="codeinput">t0 = 0;
 <span class="keyword">if</span> LINEAR
     thresh = 0.1*ones(21,1);
     x_tot = [x';u'];
     xdot_tot = linearize_model(t0,x_tot);
     [dFdX,fac] = numjac(<span class="string">'linearize_model'</span>,t0,x_tot,xdot_tot,thresh,[],0);
-    A = dFdX(1:15,1:15)
-    B = dFdX(1:15,16:21)
+    A = dFdX(1:15,1:15);
+    B = dFdX(1:15,16:21);
     C = eye(15);
     D = zeros(15,6);
     save (<span class="string">'SSmatrix'</span>,<span class="string">'A'</span>,<span class="string">'B'</span>,<span class="string">'C'</span>,<span class="string">'D'</span>)
@@ -190,65 +200,87 @@ tspan = [t0:0.1:tend];
 opts = odeset(<span class="string">'Events'</span>,@ode_events);
 [t,x,te,xe] = ode15s(@eom,tspan,x0,opts);
 
-x(end-1:end,:)
+toc(tstart)
+</pre><pre class="codeoutput">Elapsed time is 10.657665 seconds.
 </pre><h2>Plot<a name="7"></a></h2><pre class="codeinput"><span class="keyword">if</span> PLOT
+    <span class="keyword">if</span> USETRIM
+        figure()
+        hold <span class="string">on</span>
+        plot(trim_hist(1,:),<span class="string">'LineWidth'</span>,2)
+        plot(trim_hist(2,:),<span class="string">'r'</span>,<span class="string">'LineWidth'</span>,2)
+        plot(trim_hist(3,:),<span class="string">'g'</span>,<span class="string">'LineWidth'</span>,2)
+        plot(trim_hist(4,:),<span class="string">'m'</span>,<span class="string">'LineWidth'</span>,2)
+        plot(trim_hist(5,:),<span class="string">'c'</span>,<span class="string">'LineWidth'</span>,2)
+        plot(trim_hist(6,:),<span class="string">'k'</span>,<span class="string">'LineWidth'</span>,2)
+        plot(trim_hist(7,:),<span class="string">'b.'</span>,<span class="string">'LineWidth'</span>,2)
+        hold <span class="string">off</span>
+        grid <span class="string">on</span>
+        title(<span class="string">'Trim History'</span>)
+        xlabel(<span class="string">'iteration number'</span>)
+        ylabel(<span class="string">'trim value/cost'</span>)
+        legend(<span class="string">'elevator'</span>,<span class="string">'ailerons'</span>,<span class="string">'rudder'</span>,<span class="string">'LEF'</span>,<span class="string">'throttle'</span>,<span class="string">'pitch angle'</span>,<span class="string">'cost'</span>)
+    <span class="keyword">end</span>
     figure()
-    subplot(1,2,1), plot3(x(:,7),x(:,8),x(:,9)), grid <span class="string">on</span>
+    subplot(1,2,1), plot3(x(:,7),x(:,8),x(:,9),<span class="string">'LineWidth'</span>,2)
+        grid <span class="string">on</span>
         xlabel(<span class="string">'x'</span>)
         ylabel(<span class="string">'y'</span>)
         zlabel(<span class="string">'z'</span>)
-    subplot(1,2,2), plot(t,x(:,7)), grid <span class="string">on</span>
+    subplot(1,2,2), plot(t,x(:,7),<span class="string">'LineWidth'</span>,2), grid <span class="string">on</span>
         hold <span class="string">on</span>
-        plot(t,x(:,8),<span class="string">'r'</span>)
-        plot(t,x(:,9),<span class="string">'g'</span>)
+        plot(t,x(:,8),<span class="string">'r'</span>,<span class="string">'LineWidth'</span>,2)
+        plot(t,x(:,9),<span class="string">'g'</span>,<span class="string">'LineWidth'</span>,2)
         xlim([0 tend])
         legend(<span class="string">'north (m)'</span>,<span class="string">'east (m)'</span>,<span class="string">'altitude (m)'</span>)
+        xlabel(<span class="string">'time (s)'</span>)
+        ylabel(<span class="string">'position (m)'</span>)
         hold <span class="string">off</span>
 
-    toc(tstart)
-
     figure()
-    subplot(2,3,1), plot(t,x(:,7)), grid <span class="string">on</span>
+    subplot(2,3,1), plot(t,x(:,7),<span class="string">'LineWidth'</span>,2), grid <span class="string">on</span>
         xlabel(<span class="string">'time (s)'</span>)
         ylabel(<span class="string">'x_i_n_e_r_t_i_a_l (north - m)'</span>)
-    subplot(2,3,2), plot(t,x(:,8)), grid <span class="string">on</span>
+    subplot(2,3,2), plot(t,x(:,8),<span class="string">'LineWidth'</span>,2), grid <span class="string">on</span>
         xlabel(<span class="string">'time (s)'</span>)
         ylabel(<span class="string">'y_i_n_e_r_t_i_a_l (east - m)'</span>)
-    subplot(2,3,3), plot(t,x(:,9)), grid <span class="string">on</span>
+    subplot(2,3,3), plot(t,x(:,9),<span class="string">'LineWidth'</span>,2), grid <span class="string">on</span>
         xlabel(<span class="string">'time (s)'</span>)
         ylabel(<span class="string">'z_i_n_e_r_t_i_a_l (altitude - m)'</span>)
-    subplot(2,3,4), plot(t,x(:,10)*180/pi), grid <span class="string">on</span>
+    subplot(2,3,4), plot(t,x(:,10)*180/pi,<span class="string">'LineWidth'</span>,2), grid <span class="string">on</span>
         xlabel(<span class="string">'time (s)'</span>)
         ylabel(<span class="string">'phi (deg)'</span>)
-    subplot(2,3,5), plot(t,x(:,11)*180/pi), grid <span class="string">on</span>
+    subplot(2,3,5), plot(t,x(:,11)*180/pi,<span class="string">'LineWidth'</span>,2), grid <span class="string">on</span>
         xlabel(<span class="string">'time (s)'</span>)
         ylabel(<span class="string">'theta (deg)'</span>)
-    subplot(2,3,6), plot(t,x(:,12)*180/pi), grid <span class="string">on</span>
+    subplot(2,3,6), plot(t,x(:,12)*180/pi,<span class="string">'LineWidth'</span>,2), grid <span class="string">on</span>
         xlabel(<span class="string">'time (s)'</span>)
         ylabel(<span class="string">'psi (deg)'</span>)
 
     figure()
     Vt = sqrt(x(:,1).^2+x(:,2).^2+x(:,3));
-    subplot(2,3,1), plot(t,Vt), grid <span class="string">on</span>
+    subplot(2,3,1), plot(t,Vt,<span class="string">'LineWidth'</span>,2), grid <span class="string">on</span>
         xlabel(<span class="string">'time (s)'</span>)
         ylabel(<span class="string">'velocity (m/s)'</span>)
-    subplot(2,3,2), plot(t,atan2(x(:,3),x(:,1))*180/pi), grid <span class="string">on</span>
+    subplot(2,3,2), plot(t,atan2(x(:,3),x(:,1))*180/pi,<span class="string">'LineWidth'</span>,2)
+        grid <span class="string">on</span>
         xlabel(<span class="string">'time (s)'</span>)
         ylabel(<span class="string">'angle of attack (deg)'</span>)
-    subplot(2,3,3), plot(t,asin(x(:,2)./Vt*180/pi)), grid <span class="string">on</span>
+    subplot(2,3,3), plot(t,asin(x(:,2)./Vt*180/pi),<span class="string">'LineWidth'</span>,2), grid <span class="string">on</span>
         xlabel(<span class="string">'time (s)'</span>)
         ylabel(<span class="string">'side slip (deg)'</span>)
-    subplot(2,3,4), plot(t,x(:,4)*180/pi), grid <span class="string">on</span>
+    subplot(2,3,4), plot(t,x(:,4)*180/pi,<span class="string">'LineWidth'</span>,2), grid <span class="string">on</span>
         xlabel(<span class="string">'time (s)'</span>)
         ylabel(<span class="string">'roll rate (deg/s)'</span>)
-    subplot(2,3,5), plot(t,x(:,5)*180/pi), grid <span class="string">on</span>
+    subplot(2,3,5), plot(t,x(:,5)*180/pi,<span class="string">'LineWidth'</span>,2), grid <span class="string">on</span>
         xlabel(<span class="string">'time (s)'</span>)
         ylabel(<span class="string">'pitch rate (deg/s)'</span>)
-    subplot(2,3,6), plot(t,x(:,6)*180/pi), grid <span class="string">on</span>
+    subplot(2,3,6), plot(t,x(:,6)*180/pi,<span class="string">'LineWidth'</span>,2), grid <span class="string">on</span>
         xlabel(<span class="string">'time (s)'</span>)
         ylabel(<span class="string">'yaw rate (deg/s)'</span>)
+
+    set(findall(gcf,<span class="string">'type'</span>,<span class="string">'text'</span>),<span class="string">'FontSize'</span>,10)
 <span class="keyword">end</span>
-</pre><h2>Animate<a name="8"></a></h2><pre class="codeinput"><span class="keyword">if</span> ANIMATE
+</pre><img vspace="5" hspace="5" src="main_01.png" alt=""> <img vspace="5" hspace="5" src="main_02.png" alt=""> <img vspace="5" hspace="5" src="main_03.png" alt=""> <img vspace="5" hspace="5" src="main_04.png" alt=""> <h2>Animate<a name="8"></a></h2><pre class="codeinput"><span class="keyword">if</span> ANIMATE
     <span class="comment">% Check for Aerospace Toolbox</span>
     <span class="keyword">if</span> cellfun(@(f) license(<span class="string">'test'</span>,f),{<span class="string">'Aerospace_Toolbox'</span>})
         h = Aero.Animation;
@@ -265,6 +297,10 @@ x(end-1:end,:)
             <span class="string">' required to view animation.'</span>));
     <span class="keyword">end</span>
 <span class="keyword">end</span>
+</pre><img vspace="5" hspace="5" src="main_05.png" alt=""> <h2>Save data to base workspace<a name="9"></a></h2><pre class="codeinput">assignin(<span class="string">'base'</span>,<span class="string">'t'</span>,t);
+assignin(<span class="string">'base'</span>,<span class="string">'x'</span>,x);
+assignin(<span class="string">'base'</span>,<span class="string">'trim_hist'</span>,trim_hist);
+assignin(<span class="string">'base'</span>,<span class="string">'opt_param'</span>,opt_param);
 </pre><p class="footer"><br><a href="http://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2013a</a><br></p></div><!--
 ##### SOURCE BEGIN #####
 %% Main function for Aircraft Simulator
@@ -287,6 +323,7 @@ function main(USETRIM,ACTIVECONTROL,ANIMATE,PLOT,el0,ail0,rud0,dLEF0, ...
 %       Characteristics of an Advanced F-16 Derivative Aircraft Configuration,"
 %       NASA TP-3355, Jun. 1993.
 
+% set(findall(0,'type','figure'), 'HandleVisibility', 'off');
 close all;
 % clear all;
 clc;
@@ -306,7 +343,7 @@ end
 % Trim condition (1=straight and level, 2=const. roll, 3=const. pull-up,
 % 4=const. turn)
 % TRIM_COND = 4;
-LINEAR = 1;
+LINEAR = 0;
 
 MAX_THRUST = 106000;    % N
 
@@ -324,6 +361,7 @@ R_phi = 2;  R_theta = 10;   R_psi = 10;
 switch TRIM_COND
     case 1
         p = 0;  q = 0;  r = 0;
+        LINEAR = 1;
     case 2
         p = trim_inp;  q = 0;  r = 0;
         R_phi = 0;
@@ -334,7 +372,6 @@ switch TRIM_COND
         p = 0;  q = 0;  r = trim_inp;
         R_psi = 0;
 end
-p = p*pi/180;   q = q*pi/180;   r = r*pi/180;
 
 %% State initial conditions
 x0(1) = vel0;
@@ -366,11 +403,12 @@ u0(6) = thrust0;
 u = u0;
 
 if USETRIM
-    trim_hist = [];
     InitParam = [-0.0202;-0.0019;-9.7255e-4;0;0.3192;-0.0083];
-    [opt_param,J,ExitFlag,Output] = fminsearch('trim',InitParam)
+    trim_hist = [];
+    [opt_param,J,ExitFlag,Output] = fminsearch('trim',InitParam);
     last_reset = 0;
     u = [opt_param(1) opt_param(2) opt_param(3) u(4) opt_param(4) opt_param(5)];
+    opt_param
     x0 = [V*cos(opt_param(6)) x(2) V*sin(opt_param(6)) x(4) x(5) x(6) x(7) x(8) ...
         x(9) x(10) opt_param(6) x(12) x(13) opt_param(6) x(15)];
 else
@@ -385,8 +423,8 @@ if LINEAR
     x_tot = [x';u'];
     xdot_tot = linearize_model(t0,x_tot);
     [dFdX,fac] = numjac('linearize_model',t0,x_tot,xdot_tot,thresh,[],0);
-    A = dFdX(1:15,1:15)
-    B = dFdX(1:15,16:21)
+    A = dFdX(1:15,1:15);
+    B = dFdX(1:15,16:21);
     C = eye(15);
     D = zeros(15,6);
     save ('SSmatrix','A','B','C','D')
@@ -399,65 +437,86 @@ tspan = [t0:0.1:tend];
 opts = odeset('Events',@ode_events);
 [t,x,te,xe] = ode15s(@eom,tspan,x0,opts);
 
-x(end-1:end,:)
+toc(tstart)
 
 %% Plot
 if PLOT
+    if USETRIM
+        figure()
+        hold on
+        plot(trim_hist(1,:),'LineWidth',2)
+        plot(trim_hist(2,:),'r','LineWidth',2)
+        plot(trim_hist(3,:),'g','LineWidth',2)
+        plot(trim_hist(4,:),'m','LineWidth',2)
+        plot(trim_hist(5,:),'c','LineWidth',2)
+        plot(trim_hist(6,:),'k','LineWidth',2)
+        plot(trim_hist(7,:),'b.','LineWidth',2)
+        hold off
+        grid on
+        title('Trim History')
+        xlabel('iteration number')
+        ylabel('trim value/cost')
+        legend('elevator','ailerons','rudder','LEF','throttle','pitch angle','cost')
+    end
     figure()
-    subplot(1,2,1), plot3(x(:,7),x(:,8),x(:,9)), grid on
+    subplot(1,2,1), plot3(x(:,7),x(:,8),x(:,9),'LineWidth',2)
+        grid on
         xlabel('x')
         ylabel('y')
         zlabel('z')
-    subplot(1,2,2), plot(t,x(:,7)), grid on
+    subplot(1,2,2), plot(t,x(:,7),'LineWidth',2), grid on
         hold on
-        plot(t,x(:,8),'r')
-        plot(t,x(:,9),'g')
+        plot(t,x(:,8),'r','LineWidth',2)
+        plot(t,x(:,9),'g','LineWidth',2)
         xlim([0 tend])
         legend('north (m)','east (m)','altitude (m)')
+        xlabel('time (s)')
+        ylabel('position (m)')
         hold off
 
-    toc(tstart)
-
     figure()
-    subplot(2,3,1), plot(t,x(:,7)), grid on
+    subplot(2,3,1), plot(t,x(:,7),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('x_i_n_e_r_t_i_a_l (north - m)')
-    subplot(2,3,2), plot(t,x(:,8)), grid on
+    subplot(2,3,2), plot(t,x(:,8),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('y_i_n_e_r_t_i_a_l (east - m)')
-    subplot(2,3,3), plot(t,x(:,9)), grid on
+    subplot(2,3,3), plot(t,x(:,9),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('z_i_n_e_r_t_i_a_l (altitude - m)')
-    subplot(2,3,4), plot(t,x(:,10)*180/pi), grid on
+    subplot(2,3,4), plot(t,x(:,10)*180/pi,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('phi (deg)')
-    subplot(2,3,5), plot(t,x(:,11)*180/pi), grid on
+    subplot(2,3,5), plot(t,x(:,11)*180/pi,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('theta (deg)')
-    subplot(2,3,6), plot(t,x(:,12)*180/pi), grid on
+    subplot(2,3,6), plot(t,x(:,12)*180/pi,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('psi (deg)')
 
     figure()
     Vt = sqrt(x(:,1).^2+x(:,2).^2+x(:,3));
-    subplot(2,3,1), plot(t,Vt), grid on
+    subplot(2,3,1), plot(t,Vt,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('velocity (m/s)')
-    subplot(2,3,2), plot(t,atan2(x(:,3),x(:,1))*180/pi), grid on
+    subplot(2,3,2), plot(t,atan2(x(:,3),x(:,1))*180/pi,'LineWidth',2)
+        grid on
         xlabel('time (s)')
         ylabel('angle of attack (deg)')
-    subplot(2,3,3), plot(t,asin(x(:,2)./Vt*180/pi)), grid on
+    subplot(2,3,3), plot(t,asin(x(:,2)./Vt*180/pi),'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('side slip (deg)')
-    subplot(2,3,4), plot(t,x(:,4)*180/pi), grid on
+    subplot(2,3,4), plot(t,x(:,4)*180/pi,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('roll rate (deg/s)')
-    subplot(2,3,5), plot(t,x(:,5)*180/pi), grid on
+    subplot(2,3,5), plot(t,x(:,5)*180/pi,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('pitch rate (deg/s)')
-    subplot(2,3,6), plot(t,x(:,6)*180/pi), grid on
+    subplot(2,3,6), plot(t,x(:,6)*180/pi,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('yaw rate (deg/s)')
+        
+    set(findall(gcf,'type','text'),'FontSize',10)
 end
 
 %% Animate
@@ -478,5 +537,11 @@ if ANIMATE
             ' required to view animation.'));
     end
 end
+
+%% Save data to base workspace
+assignin('base','t',t);
+assignin('base','x',x);
+assignin('base','trim_hist',trim_hist);
+assignin('base','opt_param',opt_param);
 ##### SOURCE END #####
 --></body></html>

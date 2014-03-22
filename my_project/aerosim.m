@@ -1,3 +1,4 @@
+%% Controller for Nonlinear Uncontrolled Model input GUI
 function varargout = aerosim(varargin)
 % AEROSIM MATLAB code for aerosim.fig
 %      AEROSIM, by itself, creates a new AEROSIM or raises the existing

@@ -1,3 +1,4 @@
+%% Controller for Linear Controlled Model input GUI
 function varargout = linaerosim(varargin)
 % LINAEROSIM MATLAB code for linaerosim.fig
 %      LINAEROSIM, by itself, creates a new LINAEROSIM or raises the existing
