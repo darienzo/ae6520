@@ -69,9 +69,9 @@ switch TRIM_COND
 end
 
 %% State initial conditions
-x0(1) = vel0;
+x0(1) = vel0*cos(alpha0);
 x0(2) = 0;
-x0(3) = 0;
+x0(3) = vel0*sin(alpha0);
 x0(4) = p;
 x0(5) = q;
 x0(6) = r;
@@ -98,7 +98,8 @@ u0(6) = thrust0;
 u = u0;
 
 if USETRIM
-    InitParam = [-0.0202;-0.0019;-9.7255e-4;0;0.3192;-0.0083];
+%     InitParam = [-0.0202;-0.0019;-9.7255e-4;0;0.3192;-0.0083];
+    InitParam = [0;0;0;0;0.5;5*pi/180];
     trim_hist = [];
     [opt_param,J,ExitFlag,Output] = fminsearch('trim',InitParam);
     last_reset = 0;
@@ -191,16 +192,27 @@ if PLOT
 
     figure()
     Vt = sqrt(x(:,1).^2+x(:,2).^2+x(:,3));
-    subplot(2,3,1), plot(t,Vt,'LineWidth',2), grid on
+    subplot(1,3,1), plot(t,Vt,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('velocity (m/s)')
-    subplot(2,3,2), plot(t,atan2(x(:,3),x(:,1))*180/pi,'LineWidth',2)
+    subplot(1,3,2), plot(t,atan2(x(:,3),x(:,1))*180/pi,'LineWidth',2)
         grid on
         xlabel('time (s)')
         ylabel('angle of attack (deg)')
-    subplot(2,3,3), plot(t,asin(x(:,2)./Vt*180/pi),'LineWidth',2), grid on
+    subplot(1,3,3), plot(t,asin(x(:,2)./Vt)*180/pi,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('side slip (deg)')
+        
+    figure()
+    subplot(2,3,1), plot(t,x(:,1),'LineWidth',2), grid on
+        xlabel('time (s)')
+        ylabel('u (m/s)')
+    subplot(2,3,2), plot(t,x(:,2),'LineWidth',2), grid on
+        xlabel('time (s)')
+        ylabel('v (m/s)')
+    subplot(2,3,3), plot(t,x(:,3),'LineWidth',2), grid on
+        xlabel('time (s)')
+        ylabel('w (m/s)')
     subplot(2,3,4), plot(t,x(:,4)*180/pi,'LineWidth',2), grid on
         xlabel('time (s)')
         ylabel('roll rate (deg/s)')
