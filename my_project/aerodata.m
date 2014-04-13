@@ -5,6 +5,11 @@ function [Cxt,Cyt,Czt,Clt,Cmt,Cnt] = aerodata(alpha,beta,dh,da,dr, ...
 
 global b cbar xcgref xcg
 
+c = 1;
+p = p*c;
+q = q*c;
+r = r*c;
+
 %%
 % Values of alpha, beta, and delta_h for which the data tables are
 % defined.
@@ -15,65 +20,69 @@ dh_list = [-25 -10 0 10 25];
 dh2_list = [-25 0 25];
 dh3_list = [-25 -10 0 10 15 20 25];
 
+% alpha = max(alpha,-20);
+% alpha_lef = min(alpha,45);
+alpha_lef = alpha;
+
 %%
 % Interpolate within the tables to find the value for each force and moment
 % coefficient that corresponds to the input conditions.
 Cx = interp3(alpha_list,beta_list,dh_list,get_Cx_data(),alpha,beta,dh);
 Cx0 = interp3(alpha_list,beta_list,dh_list,get_Cx_data(),alpha,beta,0);
-Cxlef = interp2(alpha_list_lef,beta_list,get_Cxlef_data(),alpha,beta);
+Cxlef = interp2(alpha_list_lef,beta_list,get_Cxlef_data(),alpha_lef,beta);
 dCxsb = interp1(alpha_list,get_dCxsb_data(),alpha);
 Cxq = interp1(alpha_list,get_Cxq_data(),alpha);
-dCxqlef = interp1(alpha_list_lef,get_dCxqlef_data(),alpha);
+dCxqlef = interp1(alpha_list_lef,get_dCxqlef_data(),alpha_lef);
 
 Cy = interp2(alpha_list,beta_list,get_Cy_data(),alpha,beta);
-Cylef = interp2(alpha_list_lef,beta_list,get_Cylef_data(),alpha,beta);
+Cylef = interp2(alpha_list_lef,beta_list,get_Cylef_data(),alpha_lef,beta);
 Cyda20 = interp2(alpha_list,beta_list,get_Cyda20_data(),alpha,beta);
-Cyda20lef = interp2(alpha_list_lef,beta_list,get_Cyda20lef_data(),alpha,beta);
+Cyda20lef = interp2(alpha_list_lef,beta_list,get_Cyda20lef_data(),alpha_lef,beta);
 Cydr30 = interp2(alpha_list,beta_list,get_Cydr30_data(),alpha,beta);
 Cyr = interp1(alpha_list,get_Cyr_data(),alpha);
-dCyrlef = interp1(alpha_list_lef, get_dCyrlef_data(),alpha);
+dCyrlef = interp1(alpha_list_lef, get_dCyrlef_data(),alpha_lef);
 Cyp = interp1(alpha_list,get_Cyp_data(),alpha);
-dCyplef = interp1(alpha_list_lef,get_dCyplef_data(),alpha);
+dCyplef = interp1(alpha_list_lef,get_dCyplef_data(),alpha_lef);
 
 Cz = interp3(alpha_list,beta_list,dh_list,get_Cz_data(),alpha,beta,dh);
 Cz0 = interp3(alpha_list,beta_list,dh_list,get_Cz_data(),alpha,beta,0);
-Czlef = interp2(alpha_list_lef,beta_list,get_Czlef_data(),alpha,beta);
+Czlef = interp2(alpha_list_lef,beta_list,get_Czlef_data(),alpha_lef,beta);
 dCzsb = interp1(alpha_list,get_dCzsb_data(),alpha);
 Czq = interp1(alpha_list,get_Czq_data(),alpha);
-dCzqlef = interp1(alpha_list_lef,get_dCzqlef_data(),alpha);
+dCzqlef = interp1(alpha_list_lef,get_dCzqlef_data(),alpha_lef);
 
 Cl = interp3(alpha_list,beta_list,dh2_list,get_Cl_data(),alpha,beta,dh);
 Cl0 = interp3(alpha_list,beta_list,dh2_list,get_Cl_data(),alpha,beta,0);
-Cllef = interp2(alpha_list_lef,beta_list,get_Cllef_data(),alpha,beta);
+Cllef = interp2(alpha_list_lef,beta_list,get_Cllef_data(),alpha_lef,beta);
 Clda20 = interp2(alpha_list,beta_list,get_Clda20_data(),alpha,beta);
-Clda20lef = interp2(alpha_list_lef,beta_list,get_Clda20lef_data(),alpha,beta);
+Clda20lef = interp2(alpha_list_lef,beta_list,get_Clda20lef_data(),alpha_lef,beta);
 Cldr30 = interp2(alpha_list,beta_list,get_Cldr30_data(),alpha,beta);
 Clr = interp1(alpha_list,get_Clr_data(),alpha);
-dClrlef = interp1(alpha_list_lef,get_dClrlef_data(),alpha);
+dClrlef = interp1(alpha_list_lef,get_dClrlef_data(),alpha_lef);
 Clp = interp1(alpha_list,get_Clp_data(),alpha);
-dClplef = interp1(alpha_list_lef,get_dClplef_data(),alpha);
+dClplef = interp1(alpha_list_lef,get_dClplef_data(),alpha_lef);
 dClbeta = interp1(alpha_list,get_dClbeta_data(),alpha);
 
 Cm = interp3(alpha_list,beta_list,dh_list,get_Cm_data(),alpha,beta,dh);
 Cm0 = interp3(alpha_list,beta_list,dh_list,get_Cm_data(),alpha,beta,0);
 etadh = interp1(dh_list,get_etadh_data(),dh);
-Cmlef = interp2(alpha_list_lef,beta_list,get_Cmlef_data(),alpha,beta);
+Cmlef = interp2(alpha_list_lef,beta_list,get_Cmlef_data(),alpha_lef,beta);
 dCmsb = interp1(alpha_list,get_dCmsb_data(),alpha);
 Cmq = interp1(alpha_list,get_Cmq_data(),alpha);
-dCmqlef = interp1(alpha_list_lef,get_dCmqlef_data(),alpha);
+dCmqlef = interp1(alpha_list_lef,get_dCmqlef_data(),alpha_lef);
 dCm = interp1(alpha_list,get_dCm_data(),alpha);
 dCmds = interp2(alpha_list,dh3_list,get_dCmds_data(),alpha,dh);
 
 Cn = interp3(alpha_list,beta_list,dh2_list,get_Cn_data(),alpha,beta,dh);
 Cn0 = interp3(alpha_list,beta_list,dh2_list,get_Cn_data(),alpha,beta,0);
-Cnlef = interp2(alpha_list_lef,beta_list,get_Cnlef_data(),alpha,beta);
+Cnlef = interp2(alpha_list_lef,beta_list,get_Cnlef_data(),alpha_lef,beta);
 Cnda20 = interp2(alpha_list,beta_list,get_Cnda20_data(),alpha,beta);
-Cnda20lef = interp2(alpha_list_lef,beta_list,get_Cnda20lef_data(),alpha,beta);
+Cnda20lef = interp2(alpha_list_lef,beta_list,get_Cnda20lef_data(),alpha_lef,beta);
 Cndr30 = interp2(alpha_list,beta_list,get_Cndr30_data(),alpha,beta);
 Cnr = interp1(alpha_list,get_Cnr_data(),alpha);
-dCnrlef = interp1(alpha_list_lef,get_dCnrlef_data(),alpha);
+dCnrlef = interp1(alpha_list_lef,get_dCnrlef_data(),alpha_lef);
 Cnp = interp1(alpha_list,get_Cnp_data(),alpha);
-dCnplef = interp1(alpha_list_lef,get_dCnplef_data(),alpha);
+dCnplef = interp1(alpha_list_lef,get_dCnplef_data(),alpha_lef);
 dCnbeta = interp1(alpha_list,get_dCnbeta_data(),alpha);
 
 %%
@@ -96,8 +105,8 @@ Czt = Cz + (Czlef - Cz0)*(1 - dlef/25) + dCzsb*(dsb/60) + ...
 %     Cl0)*(dr/30) + b/(2*V)*((Clr + dClrlef*(1 - dlef/25))*r + (Clp + ...
 %     dClplef*(1 - dlef/25))*p) + dClbeta*beta;
 Clt = Cl + (Cllef - Cl0)*(1 - dlef/25) + ((Clda20 - Cl0) + (Clda20lef - ...
-    Cllef - (Clda20 - Cl0))*(1 - dlef/25))*(da/21.5) + b/(2*V)*((Clr + dClrlef*(1 - dlef/25))*r + (Clp + ...
-    dClplef*(1 - dlef/25))*p) + dClbeta*beta;
+    Cllef - (Clda20 - Cl0))*(1 - dlef/25))*(da/21.5) + b/(2*V)*((Clr + ...
+    dClrlef*(1 - dlef/25))*r + (Clp + dClplef*(1 - dlef/25))*p) + dClbeta*(beta);%*pi/180);
 % Pitching-moment coefficient
 Cmt = Cm*etadh + Czt*(xcgref - xcg) + (Cmlef - Cm0)*(1 - dlef/25) + ...
     dCmsb*(dsb/60) + cbar*q/(2*V)*(Cmq + dCmqlef*(1 - dlef/25)) + ...
@@ -106,7 +115,7 @@ Cmt = Cm*etadh + Czt*(xcgref - xcg) + (Cmlef - Cm0)*(1 - dlef/25) + ...
 Cnt = Cn + (Cnlef - Cn0)*(1 - dlef/25) - Cyt*(xcgref - xcg)*cbar/b + ...
     ((Cnda20 - Cn0) + (Cnda20lef - Cnlef - (Cnda20 - Cn0))*(1 - ...
     dlef/25))*(da/21.5) + (Cndr30 - Cn0)*(dr/30) + b/(2*V)*((Cnr + ...
-    dCnrlef*(1 - dlef/25))*r + (Cnp + dCnplef*(1 - dlef/25))*p) + dCnbeta*beta;
+    dCnrlef*(1 - dlef/25))*r + (Cnp + dCnplef*(1 - dlef/25))*p) + dCnbeta*(beta);%*pi/180);
 end
 
 

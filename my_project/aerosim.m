@@ -84,7 +84,7 @@ set(findobj('Tag','text9'),'Enable','off');
 set(findobj('Tag','text10'),'Enable','off');
 
 % Set initial velocity, altitude, trim input, and tend
-set(findobj('Tag','vel0_tag'),'String','500');
+set(findobj('Tag','vel0_tag'),'String','250');
 set(findobj('Tag','alt0_tag'),'String','9144');
 set(findobj('Tag','trim_inp_tag'),'String','1');
 set(findobj('Tag','tend_tag'),'String','30');

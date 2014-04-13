@@ -95,7 +95,7 @@ r_d = (Ixx*N + Ixz*L + (Ixx*(Ixx-Iyy)+Ixz*Ixz)*x(4)*x(5) - ...
     Ixz*(Ixx-Iyy+Izz)*x(5)*x(6))/(Ixx*Izz - Ixz*Ixz);
 
 HIB = dcm(x(10),x(11),x(12));
-y = HIB' * [x(1);x(2);x(3)];
+y = HIB * [x(1);x(2);x(3)];
 x_d = y(1);
 y_d = y(2);
 z_d = y(3);

@@ -57,15 +57,23 @@ switch TRIM_COND
     case 1
         p = 0;  q = 0;  r = 0;
         LINEAR = 1;
-    case 2
-        p = trim_inp;  q = 0;  r = 0;
-        R_phi = 0;
-    case 3
-        p = 0;  q = trim_inp;  r = 0;
-        R_theta = 0;
+        InitParam = [0;0;0;0;0.5;1.7*pi/180];
     case 4
+        p = trim_inp;   q = 0;  r = 0;
+        R_phi = 0;
+        InitParam = [-0.0234;-0.0014;0.0003;-0.0117;0.0817;0.0254];
+    case 3
+        p = 0;  q = trim_inp;   r = 0;
+        R_theta = 0;
+        InitParam = [-1.5;0;0;0;0.2;0.5*pi/180];
+    case 2
         p = 0;  q = 0;  r = trim_inp;
         R_psi = 0;
+        InitParam = [0;0;0;0;0.5;0.4*pi/180];
+end
+
+if vel0 > 400
+    InitParam = [-0.0202;-0.0019;-9.7255e-4;0;0.3192;-0.0083];
 end
 
 %% State initial conditions
@@ -98,15 +106,13 @@ u0(6) = thrust0;
 u = u0;
 
 if USETRIM
-%     InitParam = [-0.0202;-0.0019;-9.7255e-4;0;0.3192;-0.0083];
-    InitParam = [0;0;0;0;0.5;5*pi/180];
     trim_hist = [];
     [opt_param,J,ExitFlag,Output] = fminsearch('trim',InitParam);
     last_reset = 0;
     u = [opt_param(1) opt_param(2) opt_param(3) u(4) opt_param(4) opt_param(5)];
     opt_param
     x0 = [V*cos(opt_param(6)) x(2) V*sin(opt_param(6)) x(4) x(5) x(6) x(7) x(8) ...
-        x(9) x(10) opt_param(6) x(12) x(13) opt_param(6) x(15)];
+        x(9) x(10) opt_param(6) x(12) x(13) opt_param(6) x(15)]
 else
     x0 = [x(13)*cos(alpha0) x(2) x(13)*sin(alpha0) x(4) x(5) x(6) x(7) x(8) ...
         x(9) x(10) alpha0 x(12) x(13) alpha0 x(15)];
@@ -131,7 +137,7 @@ tstart = tic;
 % tend = 200;                               % Provided in input gui
 tspan = [t0:0.1:tend];
 opts = odeset('Events',@ode_events);
-[t,x,te,xe] = ode15s(@eom,tspan,x0,opts);
+[t,x,te,xe] = ode45(@eom,tspan,x0,opts);
 
 toc(tstart)
 
@@ -139,20 +145,24 @@ toc(tstart)
 if PLOT
     if USETRIM
         figure()
+        subplot(1,2,1), plot(trim_hist(7,:),'LineWidth',2)
+        grid on
+        title('Cost History')
+        xlabel('iteration number')
+        ylabel('cost')
+        subplot(1,2,2), plot(trim_hist(1,:)*180/pi,'LineWidth',2)
         hold on
-        plot(trim_hist(1,:),'LineWidth',2)
-        plot(trim_hist(2,:),'r','LineWidth',2)
-        plot(trim_hist(3,:),'g','LineWidth',2)
-        plot(trim_hist(4,:),'m','LineWidth',2)
-        plot(trim_hist(5,:),'c','LineWidth',2)
-        plot(trim_hist(6,:),'k','LineWidth',2)
-        plot(trim_hist(7,:),'b.','LineWidth',2)
+        plot(trim_hist(2,:)*180/pi,'r','LineWidth',2)
+        plot(trim_hist(3,:)*180/pi,'g','LineWidth',2)
+        plot(trim_hist(4,:)*180/pi,'m','LineWidth',2)
+        plot(trim_hist(5,:)*100,'c','LineWidth',2)
+        plot(trim_hist(6,:)*180/pi,'k','LineWidth',2)
         hold off
         grid on
         title('Trim History')
         xlabel('iteration number')
-        ylabel('trim value/cost')
-        legend('elevator','ailerons','rudder','LEF','throttle','pitch angle','cost')
+        ylabel('trim value (deg or %)')
+        legend('elevator','ailerons','rudder','LEF','throttle','pitch angle')
     end
     figure()
     subplot(1,2,1), plot3(x(:,7),x(:,8),x(:,9),'LineWidth',2)
@@ -238,7 +248,12 @@ if ANIMATE
         h.Bodies{1}.TimeSeriesSource = simdata;
         h.Camera.PositionFcn = @staticCameraPosition;
         h.show();
+%         h.VideoRecord = 'on';
+%         h.VideoQuality = 50;
+%         h.VideoCompression = 'Motion JPEG AVI';
+%         h.VideoFilename = 'aerosim_animation';
         h.play();
+%         h.VideoRecord = 'off';
     else
         warning(strcat('Aerospace Toolbox license missing.  It is', ...
             ' required to view animation.'));

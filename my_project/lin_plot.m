@@ -8,7 +8,7 @@ close all;
 figure()
 hold on
 plot(input_signal,'LineWidth',2);
-plot(deflection*180/pi,'-.','LineWidth',2);
+plot(deflection,'-.','LineWidth',2);
 hold off
 grid on
 title('input signal and control surfaces (deg)')
