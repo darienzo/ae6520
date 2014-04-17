@@ -237,13 +237,22 @@ function start_sim_Callback(hObject, eventdata, handles)
 % eventdata  reserved - to be defined in a future version of MATLAB
 % handles    structure with handles and user data (see GUIDATA)
 tend = str2double(get(findobj('Tag','tend_tag'),'String'));
+linmodel = get(findobj('Tag','lin_tag'),'Value');
+nonlinmodel = get(findobj('Tag','nonlin_tag'),'Value');
 assignin('base','tend',tend);
 
-[t,x,y] = sim('linear_F16', [0,tend]);
-cntr = timeseries(y(:,19:21)*180/pi,t);
+if linmodel
+    [t,x,y] = sim('linear_F16', [0,tend]);
+    cntr = timeseries(y(:,19:21)*180/pi,t);
+    assignin('base','deflection',cntr);
+elseif nonlinmodel
+    [t,x,y] = sim('nonlinear_F16', [0,tend]);
+else
+    warning('Please select a model. Defaulting to linear controlled.');
+    [t,x,y] = sim('linear_F16', [0,tend]);
+end
 is = timeseries(y(:,16:18)*180/pi,t);
 st = timeseries(y(:,1:15),t);
-assignin('base','deflection',cntr);
 assignin('base','input_signal',is);
 assignin('base','states',st);
 msgbox('Simulation Complete')
@@ -512,11 +521,18 @@ function plot_tag_Callback(hObject, eventdata, handles)
 % eventdata  reserved - to be defined in a future version of MATLAB
 % handles    structure with handles and user data (see GUIDATA)
 e = evalin('base','who');
+linmodel = get(findobj('Tag','lin_tag'),'Value');
+nonlinmodel = get(findobj('Tag','nonlin_tag'),'Value');
+
 if ~ismember('input_signal',e) || ~ismember('states',e)
     error('Linear data does not exist. Try running the simulation again to acquire data.');
 else
-    lin_plot(evalin('base','states'),evalin('base','input_signal'), ...
-        evalin('base','deflection'));
+    if linmodel
+        lin_plot(evalin('base','states'),evalin('base','input_signal'), ...
+            evalin('base','deflection'));
+    elseif nonlinmodel
+        nonlin_plot(evalin('base','states'),evalin('base','input_signal'));
+    end
 end
 
 function tend_tag_Callback(hObject, eventdata, handles)
